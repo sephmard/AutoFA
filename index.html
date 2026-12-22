@@ -7,143 +7,302 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050607">
 <title>AutoFA: Automated failure analysis for models and agent harnesses</title>
 <meta name="description" content="AutoFA reads completed evaluation runs and explains why agents failed, using bottom-up failure discovery and top-down taxonomy classification.">
 <style>
-  :root { --bg:#0b0d0f; --panel:#14181c; --line:#262c33; --text:#e8ecef; --muted:#9aa5ae; --green:#76b900; }
-  @media (prefers-color-scheme: light) {
-    :root { --bg:#fff; --panel:#f5f7f8; --line:#dde2e6; --text:#14181c; --muted:#56616b; --green:#5a8f00; }
+  :root {
+    --g: 118,185,0; --gl: 139,226,52; --hi: 255,255,255;
+    --bg:#050607; --ink:#f2f4f7; --muted:#98a2ad; --dim:#69737d;
+    --line: rgba(var(--hi),.10);
+    --card: linear-gradient(180deg,#0c0e12,#07080a);
+    --serif:"Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
-  a { color:var(--green); text-decoration:none; } a:hover { text-decoration:underline; }
-  .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
-  nav { border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
-  nav .wrap { display:flex; gap:24px; align-items:center; height:56px; overflow-x:auto; white-space:nowrap; }
-  nav a { color:var(--muted); font-size:14px; } nav a.brand { color:var(--text); font-weight:700; margin-right:auto; }
-  header { text-align:center; padding:72px 0 40px; }
-  header img.logo { max-width:420px; width:100%; height:auto; }
-  header p.tag { font-size:22px; color:var(--muted); margin:16px 0 28px; }
-  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-  .btn { padding:10px 20px; border-radius:6px; border:1px solid var(--green); font-weight:600; }
-  .btn.primary { background:var(--green); color:#0b0d0f; } .btn:hover { text-decoration:none; opacity:.85; }
-  .hero-img { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; margin-top:40px; }
-  section { padding:48px 0; border-top:1px solid var(--line); }
-  h2 { font-size:28px; margin:0 0 8px; } .lead { color:var(--muted); margin:0 0 28px; max-width:720px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px; }
-  .card h3 { margin:0 0 6px; font-size:17px; } .card p { margin:0; color:var(--muted); font-size:15px; }
-  .card h3 span { color:var(--green); }
-  table { width:100%; border-collapse:collapse; font-size:15px; }
-  th,td { text-align:left; padding:12px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; } td code { color:var(--green); }
-  pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; font-size:14px; }
-  .diagram { width:100%; height:auto; }
-  .notice { border-left:3px solid var(--green); background:var(--panel); padding:14px 18px; border-radius:0 8px 8px 0; }
-  footer { border-top:1px solid var(--line); padding:32px 0 56px; color:var(--muted); font-size:14px; text-align:center; }
-  .dark-only { display:none; } .light-only { display:inline; }
-  @media (prefers-color-scheme: dark) { .dark-only { display:inline; } .light-only { display:none; } }
+  *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:rgb(var(--gl));text-decoration:none} a:hover{text-decoration:underline}
+  code,pre{font-family:var(--mono)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* animated background */
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+  .bg i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.34;animation:drift 22s ease-in-out infinite alternate}
+  .bg i:nth-child(1){width:520px;height:520px;background:rgb(var(--g));top:-160px;left:-120px}
+  .bg i:nth-child(2){width:460px;height:460px;background:#0a5c4a;top:30vh;right:-160px;animation-duration:28s;animation-delay:-6s}
+  .bg i:nth-child(3){width:420px;height:420px;background:#274a0a;bottom:-180px;left:30vw;animation-duration:25s;animation-delay:-12s}
+  @keyframes drift{to{transform:translate(90px,70px) scale(1.15)}}
+  .grid-bg{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(var(--hi),.035) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--hi),.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%)}
+  #spot{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--g),.13),transparent 62%);transition:opacity .3s;opacity:0}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(5,6,7,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:22px;height:58px;overflow-x:auto;white-space:nowrap}
+  nav a{color:var(--muted);font-size:14px} nav a:hover{color:var(--ink);text-decoration:none}
+  nav a.brand{color:var(--ink);font-weight:700;margin-right:auto;display:block}
+  nav a.brand b{color:rgb(var(--gl))} nav a.gh{border:1px solid var(--line);padding:5px 12px;border-radius:99px;color:var(--ink)}
+  nav a.active{color:var(--ink)}
+
+  /* hero */
+  .hero{text-align:center;padding:96px 0 56px}
+  .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(var(--g),.4);background:rgba(var(--g),.08);color:rgb(var(--gl));border-radius:99px;padding:5px 14px;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:rgb(var(--gl));box-shadow:0 0 10px rgb(var(--gl));animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  h1{font:430 clamp(40px,7vw,78px)/1.06 var(--serif);letter-spacing:-.02em;margin:22px 0 18px}
+  .grad{background:linear-gradient(100deg,#fff 10%,rgb(var(--gl)) 55%,#4fd1a5 95%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+  @keyframes shine{to{background-position:200% center}}
+  .sub{max-width:700px;margin:0 auto 30px;color:var(--muted);font-size:19px;line-height:1.5}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{padding:11px 22px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-weight:600;transition:.2s}
+  .btn:hover{text-decoration:none;border-color:rgba(var(--g),.6);transform:translateY(-2px)}
+  .btn.primary{background:rgb(var(--gl));color:#071100;border-color:transparent;box-shadow:0 0 28px rgba(var(--g),.35)}
+  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .stats span{font:12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+
+  .shot{margin-top:52px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px -30px rgba(var(--g),.35),0 0 0 1px rgba(var(--hi),.03);position:relative}
+  .shot .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0a0c0f}
+  .shot .bar i{width:11px;height:11px;border-radius:50%;background:#2a2f36}
+  .shot img{display:block;width:100%;height:auto}
+
+  /* sections */
+  section.sec{padding:84px 0 20px}
+  .kicker{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--gl))}
+  h2{font:430 clamp(30px,4.6vw,48px)/1.1 var(--serif);letter-spacing:-.015em;margin:10px 0 14px}
+  .lead{color:var(--muted);max-width:720px;font-size:18px;margin:0 0 36px}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .25s,border-color .25s;overflow:hidden}
+  .card:before{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(var(--g),.14),transparent 60%);opacity:0;transition:opacity .3s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(var(--g),.45);text-decoration:none}
+  .card:hover:before{opacity:1}
+  .card>*{position:relative}
+  .card h3{margin:0 0 6px;font-size:18px;color:var(--ink)} .card p{margin:0;color:var(--muted);font-size:15px}
+  .card .ic{font:12px var(--mono);color:rgb(var(--gl));margin-bottom:12px;display:block;letter-spacing:.08em}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:1.15fr 30px 1fr 30px 1.1fr 30px 1.1fr;align-items:center;gap:6px;margin:8px 0 8px}
+  .node{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:16px;text-align:center;font-size:14px;color:var(--muted);transition:.4s}
+  .node b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+  .node.on{border-color:rgba(var(--g),.7);box-shadow:0 0 30px rgba(var(--g),.25);color:var(--ink)}
+  .node.split{display:grid;gap:10px;padding:10px;background:none;border:0}
+  .node.split .node{padding:12px}
+  .arrow{height:2px;background:linear-gradient(90deg,transparent,rgb(var(--gl)),transparent);background-size:200% 100%;animation:flow 1.6s linear infinite}
+  @keyframes flow{to{background-position:-200% 0}}
+  .pipe-note{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
+
+  /* tabs */
+  .tabs{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:#090b0e;margin-bottom:22px;flex-wrap:wrap}
+  .tabs button{font:600 14px var(--sans);color:var(--muted);background:none;border:0;border-radius:99px;padding:8px 18px;cursor:pointer;transition:.2s}
+  .tabs button.on{background:rgb(var(--gl));color:#071100}
+  .pane{display:none;animation:fade .45s} .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}}
+  .lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .lens div{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card)}
+  .lens small{display:block;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--gl));margin-bottom:8px}
+  .lens p{margin:0;color:var(--ink);font-size:15px}
+
+  /* terminal */
+  .term{border:1px solid var(--line);border-radius:12px;background:#07090b;overflow:hidden;margin:0 0 16px}
+  .term .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);background:#0a0c0f}
+  .term .bar i{width:10px;height:10px;border-radius:50%;background:#2a2f36}
+  .term .bar button{margin-left:auto;font:12px var(--mono);color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+  .term .bar button:hover{color:var(--ink);border-color:rgba(var(--g),.6)}
+  .term pre{margin:0;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.85;color:#cfe9b0}
+  .term pre .p{color:rgb(var(--gl))} .caret:after{content:"▍";color:rgb(var(--gl));animation:pulse 1s infinite}
+
+  table{width:100%;border-collapse:collapse;font-size:15px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0} th{color:var(--dim);font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  td code{white-space:nowrap;color:rgb(var(--gl));font-size:13px} tbody tr{transition:background .2s} tbody tr:hover{background:rgba(var(--g),.06)}
+  .tw{overflow-x:auto}
+  .diagram{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#0a0c0f;padding:14px;margin-bottom:22px}
+
+  .notice{border:1px solid rgba(var(--g),.35);background:linear-gradient(180deg,rgba(var(--g),.09),rgba(var(--g),.02));border-radius:14px;padding:20px 24px;color:#d4dcc4}
+  .notice b{color:rgb(var(--gl))}
+  footer{margin-top:90px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:14px;text-align:center}
+  footer a{color:var(--muted);margin:0 8px}
+  @media (max-width:760px){.bg i{opacity:.2}.tabs{border-radius:18px}.pipe{grid-template-columns:minmax(0,1fr)}.arrow{height:26px;width:2px;margin:0 auto;background:linear-gradient(180deg,transparent,rgb(var(--gl)),transparent)}.hero{padding-top:64px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="bg"><i></i><i></i><i></i><div id="spot"></div></div><div class="grid-bg"></div>
+
 <nav><div class="wrap">
-  <a class="brand" href="#top">NVIDIA AutoFA</a>
-  <a href="#lenses">Approach</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a>
-  <a href="#docs">Docs</a><a href="https://github.com/NVIDIA/AutoFA">GitHub</a>
+  <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
+  <a href="#why">Why</a><a href="#lenses">Approach</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a><a href="#docs">Docs</a>
+  <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
-<header id="top"><div class="wrap">
-  <img class="logo dark-only" src="img/autofa-logo-dark.svg" alt="NVIDIA AutoFA">
-  <img class="logo light-only" src="img/autofa-logo.svg" alt="NVIDIA AutoFA">
-  <p class="tag">Automated failure analysis for models and agent harnesses.</p>
+<header class="hero" id="top"><div class="wrap">
+  <span class="pill">Research preview</span>
+  <h1>Find out <span class="grad">why</span> your agents fail</h1>
+  <p class="sub">AutoFA is automated failure analysis for models and agent harnesses. A reward tells you <em>that</em> an agent failed. AutoFA reads the traces and tells you <em>why</em>.</p>
   <div class="btns">
     <a class="btn primary" href="#quick-start">Quick start</a>
     <a class="btn" href="https://github.com/NVIDIA/AutoFA">View on GitHub</a>
-    <a class="btn" href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">Tutorial</a>
+    <a class="btn" href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">Try the tutorial</a>
   </div>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="img/welcome_screen-dark.png">
-    <img class="hero-img" src="img/welcome_screen.png" alt="AutoFA home menu in the terminal">
-  </picture>
+  <div class="stats"><span>NeMo Gym</span><span>Harbor</span><span>EvalRDL</span><span>Claude Code</span><span>Codex</span><span>Apache-2.0 · CC-BY-4.0</span></div>
+  <div class="shot reveal">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <img src="img/welcome_screen-dark.png" alt="AutoFA home menu in the terminal">
+  </div>
 </div></header>
 
 <main class="wrap">
-<section>
-  <h2>A reward tells you <em>that</em> an agent failed, not <em>why</em></h2>
-  <p class="lead">AutoFA reads completed evaluation runs (local NeMo Gym and Harbor folders, or remote EvalRDL runs) and explains their failures from complementary angles. Bottom-up discovery and top-down taxonomy classification run in parallel on the same data.</p>
-  <div class="grid">
-    <div class="card"><h3><span>Screen</span> first</h3><p>Preflight checks flag rollouts where the agent gamed the evaluation.</p></div>
-    <div class="card"><h3><span>Discover</span> (bottom-up)</h3><p>Claude Code or Codex mines traces for recurring failure mechanisms and writes reusable Python detectors with coverage and evidence.</p></div>
-    <div class="card"><h3><span>Classify</span> (top-down)</h3><p>An LLM or agentic judge labels each failed rollout with one mode from a fixed taxonomy, separating model faults from harness faults.</p></div>
-    <div class="card"><h3><span>Measure</span></h3><p>Compare tokens, context, turns, tool use and cost between correct and incorrect rollouts.</p></div>
-    <div class="card"><h3><span>Explore</span> and share</h3><p>Browse failure cards, source traces and highlighted evidence in a local library, then publish detectors and reuse them on new runs.</p></div>
-    <div class="card"><h3><span>Delegate</span></h3><p>Describe the goal to your coding agent and the bundled driver skill sets up, launches, monitors and explains the work.</p></div>
+<section class="sec reveal" id="why">
+  <div class="kicker">What it does</div>
+  <h2>Six things, one toolkit</h2>
+  <p class="lead">AutoFA reads completed evaluation runs (local NeMo Gym and Harbor folders, or remote EvalRDL runs) and explains their failures from complementary angles, in parallel, on the same data.</p>
+  <div class="cards">
+    <div class="card"><span class="ic">01 · SCREEN</span><h3>Screen first</h3><p>Preflight checks flag rollouts where the agent gamed the evaluation.</p></div>
+    <div class="card"><span class="ic">02 · DISCOVER</span><h3>Bottom-up discovery</h3><p>Claude Code or Codex mines traces for recurring failure mechanisms and writes reusable Python detectors with coverage and evidence.</p></div>
+    <div class="card"><span class="ic">03 · CLASSIFY</span><h3>Top-down classification</h3><p>An LLM or agentic judge labels each failed rollout with one mode from a fixed taxonomy, separating model faults from harness faults.</p></div>
+    <div class="card"><span class="ic">04 · MEASURE</span><h3>Efficiency metrics</h3><p>Compare tokens, context, turns, tool use and cost between correct and incorrect rollouts.</p></div>
+    <div class="card"><span class="ic">05 · EXPLORE</span><h3>Failure library</h3><p>Browse failure cards, source traces and highlighted evidence locally, then publish detectors and reuse them on new runs.</p></div>
+    <div class="card"><span class="ic">06 · DELEGATE</span><h3>Agent driven</h3><p>Describe the goal to your coding agent and the bundled driver skill sets up, launches, monitors and explains the work.</p></div>
   </div>
 </section>
 
-<section id="lenses">
-  <h2>Two lenses, one picture</h2>
-  <p class="lead">Discovery and taxonomy classification answer different questions and work best together.</p>
-  <table>
-    <tr><th></th><th>Failure discovery</th><th>Taxonomy classification</th></tr>
-    <tr><th>Direction</th><td>Bottom-up: patterns emerge from the data</td><td>Top-down: failures are mapped onto known categories</td></tr>
-    <tr><th>Question</th><td><em>What keeps going wrong in this run?</em></td><td><em>How are failures distributed across known modes?</em></td></tr>
-    <tr><th>Output</th><td>Reusable Python detectors with coverage and evidence</td><td>One failure mode per rollout, with cited events</td></tr>
-    <tr><th>Best for</th><td>New benchmarks, unknown mechanisms, regression detectors</td><td>Comparable breakdowns across models, harnesses and runs</td></tr>
-  </table>
+<section class="sec reveal" id="lenses">
+  <div class="kicker">Approach</div>
+  <h2>Two lenses, <span class="grad">one picture</span></h2>
+  <p class="lead">Discovery and taxonomy classification answer different questions and work best together. Use a taxonomy bucket as the starting cohort for discovery, and let discovery surface mechanisms no taxonomy anticipated.</p>
+  <div class="tabs" role="tablist" data-tabs="lens">
+    <button class="on" data-t="disc">Failure discovery</button><button data-t="tax">Taxonomy classification</button>
+  </div>
+  <div class="pane on" id="lens-disc"><div class="lens">
+    <div><small>Direction</small><p>Bottom-up: patterns emerge from the data</p></div>
+    <div><small>Question</small><p><em>What keeps going wrong in this run?</em></p></div>
+    <div><small>Output</small><p>Reusable Python detectors with coverage and evidence</p></div>
+    <div><small>Best for</small><p>New benchmarks, unknown mechanisms, regression detectors</p></div>
+  </div></div>
+  <div class="pane" id="lens-tax"><div class="lens">
+    <div><small>Direction</small><p>Top-down: failures are mapped onto known categories</p></div>
+    <div><small>Question</small><p><em>How are failures distributed across known modes?</em></p></div>
+    <div><small>Output</small><p>One failure mode per rollout, with cited events</p></div>
+    <div><small>Best for</small><p>Comparable breakdowns across models, harnesses and runs</p></div>
+  </div></div>
 </section>
 
-<section id="workflows">
-  <h2>Workflows</h2>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="img/autofa-overview-dark.svg">
-    <img class="diagram" src="img/autofa-overview.svg" alt="AutoFA overview: NeMo Gym, Harbor and EvalRDL runs pass optional preflight cheating checks, then taxonomy classification and failure discovery run in parallel, with results landing in a browsable failure library that a coding agent can drive.">
-  </picture>
-  <table>
-    <tr><th>Workflow</th><th>What it answers</th><th>Start it with</th></tr>
-    <tr><td><strong>Preflight check: cheating</strong></td><td>Did the agent look up the answer or tamper with the grader?</td><td><code>autofa preflight cheating</code></td></tr>
+<section class="sec reveal" id="workflows">
+  <div class="kicker">Workflows</div>
+  <h2>From raw runs to explained failures</h2>
+  <p class="lead">Optional preflight checks run first, then discovery and classification run side by side and land in one browsable library.</p>
+  <div class="pipe" id="pipe">
+    <div class="node"><b>Eval runs</b>NeMo Gym · Harbor · EvalRDL</div>
+    <div class="arrow"></div>
+    <div class="node"><b>Preflight</b>optional cheating checks</div>
+    <div class="arrow"></div>
+    <div class="node split">
+      <div class="node"><b>Discovery</b>bottom-up detectors</div>
+      <div class="node"><b>Taxonomy</b>top-down labels</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="node"><b>Failure library</b>cards · traces · reports</div>
+  </div>
+  <p class="pipe-note">Efficiency metrics run alongside or after discovery. A coding agent can drive every step.</p>
+  <br>
+  <div class="tw"><table>
+    <thead><tr><th>Workflow</th><th>What it answers</th><th>Start it with</th></tr></thead>
+    <tbody>
+    <tr><td><strong>Preflight: cheating</strong></td><td>Did the agent look up the answer or tamper with the grader?</td><td><code>autofa preflight cheating</code></td></tr>
     <tr><td><strong>Failure discovery</strong></td><td>Which recurring mechanisms cause failures, and how many rollouts does each explain?</td><td><code>autofa run</code></td></tr>
     <tr><td><strong>Efficiency metrics</strong></td><td>How do correct and incorrect rollouts differ in tokens, context, turns, tools and cost?</td><td>Analysis settings</td></tr>
     <tr><td><strong>Taxonomy classification</strong></td><td>Which known failure mode does each failed rollout belong to?</td><td><code>autofa classify</code></td></tr>
     <tr><td><strong>Rubric detection</strong></td><td>Is a versioned behavior criterion visibly present, independent of the outcome?</td><td><code>autofa detect</code></td></tr>
-  </table>
+    </tbody>
+  </table></div>
+  <br>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="img/autofa-overview-dark.svg"><img class="diagram" src="img/autofa-overview-dark.svg" alt="AutoFA overview: NeMo Gym, Harbor and EvalRDL runs pass optional preflight cheating checks, then taxonomy classification and failure discovery run in parallel, with results landing in a browsable failure library that a coding agent can drive."></picture>
 </section>
 
-<section id="quick-start">
-  <h2>Quick start</h2>
-  <p class="lead">You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and a signed-in <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli/">Codex CLI</a>. No evaluation logs? The repository bundles three example LiveCodeBench runs you can browse or re-run.</p>
-  <pre>git clone https://github.com/NVIDIA/AutoFA.git
-cd AutoFA</pre>
-  <h3>Option A: ask your coding agent (recommended)</h3>
-  <p>Open the checkout in Claude Code or Codex and describe what you want:</p>
-  <pre>Read AGENTS.md, set up AutoFA, and analyze these runs: &lt;links or paths&gt;.
-Aim for eight supported failure modes with high combined recall by end of day.</pre>
-  <h3>Option B: run it yourself</h3>
-  <pre>uv sync --python 3.12 --inexact
-uv run --no-sync autofa</pre>
-  <p>AutoFA starts a local dashboard and prints a Library link (default <code>http://127.0.0.1:8765</code>) where you can browse failure cards, traces and reports.</p>
-</section>
-
-<section id="docs">
-  <h2>Documentation</h2>
-  <div class="grid">
-    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md"><h3>Agent setup</h3><p>Agent-driven setup and operation.</p></a>
-    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/workflows.md"><h3>Running an analysis</h3><p>Sessions, resume, batch runs and unattended discovery.</p></a>
-    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md"><h3>Taxonomy classification</h3><p>Top-down labelling of failed rollouts.</p></a>
-    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md"><h3>Detectors</h3><p>Writing, validating and scoring detectors.</p></a>
-    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md"><h3>Failure library</h3><p>Reports, saved libraries and publishing.</p></a>
-    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/configuration.md"><h3>Configuration</h3><p>Models, endpoints and analysis settings.</p></a>
+<section class="sec reveal" id="quick-start">
+  <div class="kicker">Quick start</div>
+  <h2>Up and running in a few commands</h2>
+  <p class="lead">You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and a signed-in <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli/">Codex CLI</a>. No evaluation logs? The repository bundles three example LiveCodeBench runs to browse or re-run.</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="git clone https://github.com/NVIDIA/AutoFA.git&#10;cd AutoFA">Copy</button></div>
+<pre><span class="p">$</span> git clone https://github.com/NVIDIA/AutoFA.git
+<span class="p">$</span> cd AutoFA</pre></div>
+  <div class="tabs" role="tablist" data-tabs="qs">
+    <button class="on" data-t="a">Ask your coding agent (recommended)</button><button data-t="b">Run it yourself</button>
+  </div>
+  <div class="pane on" id="qs-a">
+    <p style="color:var(--muted)">Open the checkout in Claude Code or Codex and describe what you want:</p>
+    <div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="Read AGENTS.md, set up AutoFA, and analyze these runs: &lt;links or paths&gt;.&#10;Aim for eight supported failure modes with high combined recall by end of day.">Copy</button></div>
+<pre>Read AGENTS.md, set up AutoFA, and analyze these runs: &lt;links or paths&gt;.
+Aim for eight supported failure modes with high combined recall by end of day.</pre></div>
+  </div>
+  <div class="pane" id="qs-b">
+    <p style="color:var(--muted)">Install the environment and open the interactive home menu. AutoFA starts a local dashboard and prints a Library link (default <code>http://127.0.0.1:8765</code>).</p>
+    <div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv sync --python 3.12 --inexact&#10;uv run --no-sync autofa">Copy</button></div>
+<pre><span class="p">$</span> uv sync --python 3.12 --inexact
+<span class="p">$</span> uv run --no-sync autofa<span class="caret"></span></pre></div>
   </div>
 </section>
 
-<section>
-  <div class="notice"><strong>Research preview.</strong> AutoFA is not yet ready for production use. Its code, configuration and output formats may change without backward compatibility. Findings are produced by AI agents and may be incomplete or inaccurate; review them before acting on them. Model-based judging needs your own model access, and selected trace content is sent to the providers you configure.</div>
+<section class="sec reveal" id="docs">
+  <div class="kicker">Documentation</div>
+  <h2>Go deeper</h2>
+  <br>
+  <div class="cards">
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md"><span class="ic">GUIDE</span><h3>Agent setup</h3><p>Agent-driven setup and operation.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/workflows.md"><span class="ic">GUIDE</span><h3>Running an analysis</h3><p>Sessions, resume, batch runs and unattended discovery.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md"><span class="ic">GUIDE</span><h3>Taxonomy classification</h3><p>Top-down labelling of failed rollouts.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md"><span class="ic">GUIDE</span><h3>Detectors</h3><p>Writing, validating and scoring detectors.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md"><span class="ic">GUIDE</span><h3>Failure library</h3><p>Reports, saved libraries and publishing.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/configuration.md"><span class="ic">GUIDE</span><h3>Configuration</h3><p>Models, endpoints and analysis settings.</p></a>
+  </div>
+</section>
+
+<section class="sec reveal">
+  <div class="notice"><b>Research preview.</b> AutoFA is not yet ready for production use. Its code, configuration and output formats may change without backward compatibility. Findings are produced by AI agents and may be incomplete or inaccurate; review them before acting on them. Model-based judging needs your own model access, and selected trace content is sent to the providers you configure.</div>
 </section>
 </main>
 
 <footer><div class="wrap">
-  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a> · <a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a> · <a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a> · <a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
+  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a><a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a><a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
   <p>Released under CC-BY-4.0 AND Apache-2.0. See <a href="https://github.com/NVIDIA/AutoFA/blob/main/LICENSE">LICENSE</a>.</p>
 </div></footer>
+
+<script>
+(function(){
+  // scroll reveal
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  // tabs
+  document.querySelectorAll('[data-tabs]').forEach(function(g){
+    var k=g.dataset.tabs;
+    g.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+      g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+      document.querySelectorAll('[id^="'+k+'-"]').forEach(function(p){p.classList.toggle('on',p.id===k+'-'+b.dataset.t)});
+    })});
+  });
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+    var t=new DOMParser().parseFromString(b.dataset.copy,'text/html').documentElement.textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)},function(){});
+  })});
+  // card glow + cursor spotlight
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+  var s=document.getElementById('spot');
+  addEventListener('pointermove',function(e){s.style.opacity=1;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px'});
+  // pipeline highlight cycle
+  var steps=[['#pipe>.node:first-child'],['#pipe>.node:nth-child(3)'],['#pipe .split .node:nth-child(1)','#pipe .split .node:nth-child(2)'],['#pipe>.node:last-child']],i=0;
+  function tick(){document.querySelectorAll('#pipe .node.on').forEach(function(n){n.classList.remove('on')});
+    steps[i].forEach(function(q){var n=document.querySelector(q);if(n)n.classList.add('on')});i=(i+1)%steps.length}
+  tick();setInterval(tick,1500);
+  // active nav link
+  var links=[].slice.call(document.querySelectorAll('nav a[href^="#"]:not(.brand)'));
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
+  links.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)so.observe(t)});
+})();
+</script>
 </body>
 </html>
