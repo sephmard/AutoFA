@@ -179,7 +179,9 @@
     part('What happened', f.seen);
     f.chain.forEach(function (c, k) { if (k !== key) event(c, false); });
     body.appendChild(el('small', 'src', 'LiveCodeBench problem ' + f.task + ', attempt ' + (f.repeat + 1)));
-    diag.appendChild(body);
+    var jump = el('button', 'jump', 'Open in the dashboard'); jump.type = 'button';
+    jump.addEventListener('click', function () { take(); document.dispatchEvent(new CustomEvent('autofa:open', { detail: { run: RUNS[run].id, task: f.task, repeat: f.repeat } })); });
+    body.appendChild(jump); diag.appendChild(body);
     var nav = el('div', 'dn');
     [['Previous', -1], ['Next', 1]].forEach(function (x, k) {
       var b = el('button', '', x[0]); b.type = 'button'; b.disabled = list.length < 2;

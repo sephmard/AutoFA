@@ -123,6 +123,49 @@
   .fd h3{font:430 26px/1.2 var(--serif);margin:0 0 6px} .fq{margin:0 0 12px;color:rgb(var(--gl))} .fd ul{margin:0;padding-left:18px;color:var(--muted)} .fd li{margin-bottom:6px}
   .fd small{display:block;font:12px var(--mono);color:var(--dim);margin-bottom:8px} .fd .how{color:var(--ink);margin:0 0 16px} .fd code{color:#cfe9b0;font-size:.9em}
 
+  /* find the mistake */
+  .seg.big button{font:600 14px var(--sans);padding:9px 18px}
+  .bench{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:16px}
+  .linkish{font:14px var(--sans);color:var(--muted);background:none;border:0;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px} .linkish:hover{color:var(--ink)}
+  #case{display:grid;grid-template-columns:1fr 1.25fr;border:1px solid var(--line);border-radius:16px;background:rgba(8,10,12,.85);overflow:hidden;min-height:560px}
+  .cl{padding:26px 28px;border-right:1px solid var(--line);min-width:0} .cr{padding:26px 28px;min-width:0}
+  .cl small{font:12px var(--mono);color:var(--dim)} .cl h3{font:430 23px/1.3 var(--serif);margin:8px 0 18px}
+  .art{border:1px solid var(--line);border-radius:10px;background:#07090b;padding:14px 16px;margin-bottom:18px} .art svg{display:block;width:100%;height:auto} .art pre{margin:0;font-size:13px;line-height:1.7;color:#cfe9b0;white-space:pre-wrap} .art i{color:var(--dim);font-style:normal}
+  .res{margin:0;display:grid;gap:7px} .res div{display:grid;grid-template-columns:84px 1fr;font:13px/1.5 var(--mono)} .res dt{color:var(--dim)} .res dd{margin:0;overflow-wrap:anywhere} .res .bad{color:rgb(255,130,112)}
+  .ask{margin:0 0 14px;font-weight:650;font-size:18px}
+  .trace{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .trace button{display:flex;gap:13px;align-items:baseline;width:100%;font:15px/1.45 var(--sans);text-align:left;color:var(--ink);background:#0b0e11;border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;transition:border-color .2s,background .2s,opacity .3s}
+  .trace button:hover:enabled{border-color:rgba(var(--gl),.6);background:#0f1410} .trace button:disabled{cursor:default} .trace .n{font:12px var(--mono);color:var(--dim)}
+  .trace .no button{opacity:.5} .trace .ok button,.trace .after button{color:var(--dim);border-color:transparent} .trace .yes button{border-color:rgb(255,100,82);background:rgba(255,100,82,.12)} .trace .yes .n{color:rgb(255,130,112)}
+  .out{margin-top:16px} .out.hint{color:#ffd9a0} .out.won{animation:fade .4s} .out.won>b{display:block;font:500 22px/1.3 var(--serif)} .out p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .out .fx-line{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(var(--g),.12);color:#d8e6c4} .fx-line span{display:block;font-weight:650;color:rgb(var(--gl))} .out .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px} .out .btn{font:600 14px var(--sans);padding:9px 18px;cursor:pointer} .btn:not(.primary){background:none}
+  #fixes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px} #fixes div{border:1px dashed var(--line);border-radius:12px;padding:13px 16px;transition:.4s} #fixes small{display:block;font:12px var(--mono);color:var(--dim)} #fixes b{font-weight:500;color:var(--dim)}
+  #fixes .on{border:1px solid rgba(var(--g),.6);background:rgba(var(--g),.1)} #fixes .on b{font-weight:650;color:rgb(var(--gl))} #moral{margin:16px 0 0;font:430 22px/1.35 var(--serif)}
+  .note{font-size:13px;color:var(--dim);margin:12px 0 0} .note a{color:var(--muted);text-decoration:underline}
+
+  /* live dashboard */
+  .bleed{margin-inline:calc(50% - min(660px,50vw - 24px))}
+  .browser{border:1px solid rgba(var(--g),.35);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(var(--g),.1)}
+  .browser .bar{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);background:#0a0c0f;font:12px var(--mono);color:var(--dim)} .browser .bar a{margin-left:auto}
+  #dash-shell{position:relative;height:min(760px,80svh)} #dash{display:block;width:100%;height:100%;border:0;background:#000;pointer-events:none} .live #dash{pointer-events:auto}
+  #dash-go{position:absolute;inset:0;width:100%;border:0;cursor:pointer;background:linear-gradient(transparent 55%,rgba(5,6,7,.88));display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px;transition:opacity .3s} .live #dash-go{opacity:0;visibility:hidden}
+  #dash-go span{font:600 15px var(--sans);background:#f2f4f7;color:#08090b;border-radius:99px;padding:11px 22px}
+  .steps{display:flex;flex-wrap:wrap;gap:8px} .steps button{font:14px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer} .steps button:hover{border-color:rgba(var(--gl),.6)} .steps button[aria-pressed=true]{border-color:rgb(var(--gl));color:rgb(var(--gl))}
+  .jump{display:block;margin-top:9px;font:12.5px var(--mono);color:rgb(var(--gl));background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  /* taxonomy zoom and results */
+  .zoom{margin-top:44px;border:1px solid var(--line);border-radius:16px;background:rgba(8,10,12,.85);padding:26px 28px} .zoom h3{font:430 27px/1.2 var(--serif);margin:0 0 6px} .zoom>p{color:var(--muted);margin:0 0 18px;max-width:720px}
+  .obs{--k:94,155,226}.rea{--k:255,138,92}.ins{--k:60,190,140}.gra{--k:255,184,77}.oth{--k:104,114,126}
+  #zoom-bar{display:flex;height:76px;border-radius:10px;overflow:hidden} #zoom-bar i{flex:0 1 0;min-width:0;background:rgb(var(--k));transition:flex-grow 1.1s cubic-bezier(.6,0,.2,1),box-shadow .8s} #zoom-bar.fine-grain i{box-shadow:inset -3px 0 0 #080a0c}
+  #zoom-bar.fine-grain .obs:nth-child(2){filter:brightness(.8)} #zoom-bar.fine-grain .obs:nth-child(3){filter:brightness(.62)}
+  #zoom-key{list-style:none;display:flex;flex-wrap:wrap;gap:12px 30px;margin:18px 0 0;padding:0;min-height:58px} #zoom-key li{border-left:3px solid rgb(var(--k));padding-left:11px;animation:fade .5s} #zoom-key b{display:block;font-size:22px;line-height:1.2} #zoom-key span{font-size:14px;color:var(--muted)}
+  .zoom>.note{margin:12px 0 0;font-size:13px;color:var(--dim)} .zoom #zoom-say{margin:18px 0 0;color:var(--ink);font-size:17px;min-height:54px}
+  .score{display:grid;grid-template-columns:1fr 1.5fr;gap:44px;align-items:start} .big2{display:grid;gap:26px} .big2 b{display:block;font:430 50px/1 var(--serif);color:rgb(var(--gl))} .big2 b small{font-size:21px;color:var(--dim)} .big2 p{margin:8px 0 0;color:var(--muted)}
+  .sr{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;padding:9px 0} .sr:last-child{border-top:1px solid var(--line);margin-top:6px;padding-top:15px} .who{font-size:14px;line-height:1.3}
+  .ln{display:flex;align-items:center;gap:9px;height:21px;font:13px var(--mono)} .ln i{height:15px;min-width:3px;width:0;border-radius:3px;background:rgb(var(--g));transition:width 1s cubic-bezier(.3,0,.1,1)} .ln+.ln i{background:#5d6670} .ln+.ln b{color:var(--muted)} .ln b{font-weight:600}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .leg{display:flex;gap:18px;font-size:13px;color:var(--muted);margin:14px 0 8px} .leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:rgb(var(--g))} .leg span+span i{background:#5d6670}
+  @media (max-width:860px){.bench .seg{flex-wrap:wrap;border-radius:18px;max-width:100%}#case,.score{grid-template-columns:minmax(0,1fr)}.cl{border-right:0;border-bottom:1px solid var(--line)}.cl,.cr,.zoom{padding:20px}#fixes{grid-template-columns:1fr}.seg.big button{padding:9px 13px}.sr{grid-template-columns:96px 1fr}}
+
   /* tabs */
   .tabs{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:#090b0e;margin-bottom:22px;flex-wrap:wrap}
   .tabs button{font:600 14px var(--sans);color:var(--muted);background:none;border:0;border-radius:99px;padding:8px 18px;cursor:pointer;transition:.2s}
@@ -169,7 +212,7 @@
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
-  <a href="#why">Why</a><a href="#lenses">Approach</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a><a href="#docs">Docs</a>
+  <a href="#challenge">Try it</a><a href="#dashboard">Dashboard</a><a href="#lenses">Approach</a><a href="#results">Results</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a><a href="#docs">Docs</a>
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
@@ -182,6 +225,7 @@
     <div class="btns">
       <a class="btn primary" href="#quick-start">Get started</a>
       <a class="btn" href="https://github.com/NVIDIA/AutoFA">Get the code</a>
+      <a class="btn" href="https://huggingface.co/blog/nvidia/autofa">Read the launch post</a>
     </div>
   </div>
   <div id="stage">
@@ -202,6 +246,34 @@
 </header>
 
 <main class="wrap">
+<section class="sec reveal" id="challenge">
+  <div class="kicker">Try it</div>
+  <h2>Can you find the mistake?</h2>
+  <p class="lead">These are three real failures. Select the step where each run first went wrong, and see what you’d need to fix.</p>
+  <div class="bench"><div class="seg big" id="case-tabs" role="group" aria-label="Choose a failure"></div><button type="button" class="linkish" id="give-up">Show me the answers</button></div>
+  <div id="case"></div>
+  <div id="fixes"></div>
+  <p id="moral" aria-live="polite"></p>
+  <p class="note">Steps are summarized from the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a> and the published Nemotron example report.</p>
+</section>
+
+<section class="sec reveal" id="dashboard">
+  <div class="kicker">Dashboard</div>
+  <h2>This is the <span class="grad">real report</span></h2>
+  <p class="lead">AutoFA turns a run into a dashboard you can filter, search and share as a single file. This one is live, so go ahead and use it.</p>
+  <div class="bleed">
+    <div class="bench">
+      <div class="seg" role="group" aria-label="Report"><button type="button" data-dash>Nemotron 3.5 Super VL</button><button type="button" data-dash>GLM-5.3-Flash</button><button type="button" data-dash>Inkling-Small</button></div>
+      <div class="steps" role="group" aria-label="Things to try"><button type="button" data-tour="all">See every cause</button><button type="button" data-tour="grader">Find grader mistakes</button><button type="button" data-tour="one">Open a diagnosis</button><button type="button" data-tour="terms">Look up a failure mode</button></div>
+    </div>
+    <div class="browser">
+      <div class="bar">AutoFA example report<a id="dash-full" href="dashboard/super.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+      <div id="dash-shell"><iframe id="dash" title="AutoFA example report dashboard"></iframe><button type="button" id="dash-go"><span>Explore the dashboard</span></button></div>
+    </div>
+    <p class="note">Trace links are turned off here because the full traces aren’t hosted on this page. AI diagnoses can be wrong.</p>
+  </div>
+</section>
+
 <section class="sec reveal" id="why">
   <div class="kicker">What it does</div>
   <h2>Six things, one toolkit</h2>
@@ -235,6 +307,25 @@
     <div><small>Output</small><p>One failure mode per rollout, with cited events</p></div>
     <div><small>Best for</small><p>Comparable breakdowns across models, harnesses and runs</p></div>
   </div></div>
+  <div class="zoom">
+    <h3>Discovery makes the taxonomy sharper</h3>
+    <p>AutoFA started from Scale AI’s taxonomy, then added 13 failure modes that discovery uncovered. Here are the same failed runs, labeled both ways.</p>
+    <div class="bench"><div class="seg" role="group" aria-label="Benchmark"><button type="button" data-bench>BabyVision</button><button type="button" data-bench>CharXiv</button></div><div class="seg" role="group" aria-label="Taxonomy"><button type="button" data-level>Original taxonomy</button><button type="button" data-level>AutoFA taxonomy v1</button></div></div>
+    <div id="zoom-bar" aria-hidden="true"></div><ul id="zoom-key"></ul><p id="zoom-say" aria-live="polite"></p>
+    <p class="note">Nemotron 3.5 Super VL, from the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>. Seen a failure mode it misses? <a href="https://github.com/NVIDIA/AutoFA/issues/new?template=failure_mode_proposal.yml">Propose it</a>.</p>
+  </div>
+</section>
+
+<section class="sec reveal" id="results">
+  <div class="kicker">Results</div>
+  <h2>Explanations that hold up</h2>
+  <p class="lead">A convincing but wrong explanation sends a team after the wrong fix. We compared AutoFA with a coding agent that writes detectors in one pass, on the same 4,110 failed attempts.</p>
+  <div class="score">
+    <div class="big2"><div><b>31 <small>vs 1</small></b><p>good failure modes found across four separate benchmark runs</p></div><div><b>78–90% <small>vs 60–69%</small></b><p>of checked matches really showed the claimed behavior</p></div></div>
+    <div><div class="seg" role="group" aria-label="Measure"><button type="button" data-score>Good failure modes</button><button type="button" data-score>Claims that hold up</button></div>
+      <div class="leg"><span><i></i>AutoFA</span><span><i></i>One-pass agent</span></div><div id="score"></div><p class="note" id="score-say"></p></div>
+  </div>
+  <p class="note">In the combined run, the two tied on overall score (0.75). The one-pass agent caught more failures, 63% against 53%, but a quarter of what it flagged wasn’t what it claimed. Failed attempts are from Nemotron 3.5 Super VL. <a href="https://huggingface.co/blog/nvidia/autofa">Read the full evaluation</a>.</p>
 </section>
 
 <section class="sec reveal" id="workflows">
@@ -324,6 +415,7 @@ Aim for eight supported failure modes with high combined recall by end of day.</
   <h2>Go deeper</h2>
   <br>
   <div class="cards">
+    <a class="card" href="https://huggingface.co/blog/nvidia/autofa"><span class="ic">LAUNCH POST</span><h3>Towards targeted AI improvement</h3><p>How AutoFA works, how it was evaluated and what comes next.</p></a>
     <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md"><span class="ic">GUIDE</span><h3>Agent setup</h3><p>Agent-driven setup and operation.</p></a>
     <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/workflows.md"><span class="ic">GUIDE</span><h3>Running an analysis</h3><p>Sessions, resume, batch runs and unattended discovery.</p></a>
     <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md"><span class="ic">GUIDE</span><h3>Taxonomy classification</h3><p>Top-down labelling of failed rollouts.</p></a>
@@ -378,5 +470,6 @@ Aim for eight supported failure modes with high combined recall by end of day.</
 })();
 </script>
 <script src="hero.js"></script>
+<script src="explore.js"></script>
 </body>
 </html>
