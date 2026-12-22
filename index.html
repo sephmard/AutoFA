@@ -159,10 +159,19 @@
   .tabs button.on{background:rgb(var(--gl));color:#071100}
   .pane{display:none;animation:fade .45s} .pane.on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}}
-  .lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-  .lens div{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card)}
-  .lens small{display:block;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--gl));margin-bottom:8px}
-  .lens p{margin:0;color:var(--ink);font-size:15px}
+
+  .vs dt code{font-size:12px;font-weight:400;color:var(--muted);margin-left:6px;white-space:nowrap}
+  .meth{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:start} .meth>*{min-width:0}
+  .meth ol{list-style:none;margin:0;padding:0;counter-reset:m} .meth li{counter-increment:m;position:relative;padding:0 0 22px 46px} .meth li:before{content:counter(m);position:absolute;left:0;top:1px;width:27px;height:27px;border:1px solid rgba(var(--gl),.55);border-radius:50%;font:13px/25px var(--mono);text-align:center;color:rgb(var(--gl))} .meth li:not(:last-child):after{content:"";position:absolute;left:13px;top:34px;bottom:5px;width:1px;background:var(--line)}
+  .meth li b{font-size:17px} .meth li p{margin:3px 0 0;color:var(--muted)}
+  .back{margin:0;border:1px solid var(--line);border-radius:14px;background:#090b0e;padding:22px 24px} .back figcaption{font-size:17px;font-weight:650;margin-bottom:18px} .back figcaption span{display:block;font-size:13.5px;font-weight:400;color:var(--dim)}
+  .bk{position:relative;border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:26px} .bk small{display:block;font-size:13px;color:var(--muted);margin-bottom:3px} .bk code{font-size:13px;line-height:1.5;color:#d6dce3;overflow-wrap:anywhere;display:block} .bk:not(.hit):after{content:"↓";position:absolute;left:14px;bottom:-26px;line-height:26px;color:var(--dim)}
+  .bk.hit{border-color:rgb(var(--gl));background:rgba(var(--g),.12);margin-bottom:20px} .bk.hit small{color:rgb(var(--gl));font-weight:650}
+  .back dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:0} .back dt{font-size:13px;color:var(--dim)} .back dd{margin:0} .back dd code{font-size:12px;color:var(--muted)} .back>p{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+  .back pre{margin:0;overflow-x:auto;font-size:12.8px;line-height:1.65;color:#cdd3da} .back pre b{font-weight:400;color:rgb(var(--gl))}
+  .hand{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:center;margin-top:30px;border-top:1px solid var(--line);padding-top:30px} .hand>*{min-width:0} .hand .term{margin:0} .hand b{font-size:17px} .hand p{margin:3px 0 0;color:var(--muted)}
+  .grade{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)} .grade>div{padding:24px 22px 8px;border-left:1px solid var(--line)} .grade>div:first-child{border-left:0;padding-left:0} .grade b{display:block;font:430 38px/1 var(--serif);color:rgb(var(--gl));white-space:nowrap} .grade h4{margin:12px 0 5px;font-size:16.5px} .grade p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.5} .grade .why{color:var(--ink)}
+  @media (max-width:860px){.meth,.hand{grid-template-columns:minmax(0,1fr);gap:26px}.back{padding:18px 16px}.grade{grid-template-columns:1fr 1fr}.grade>div,.grade>div:first-child{padding:20px 14px 6px 0;border-left:0}.grade>div:nth-child(n+3){border-top:1px solid var(--line)}}
 
   /* terminal */
   .term{border:1px solid var(--line);border-radius:12px;background:#07090b;overflow:hidden;margin:0 0 16px}
@@ -199,7 +208,7 @@
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
-  <a href="#why">Why</a><a href="#dashboard">Dashboard</a><a href="#lenses">Approach</a><a href="#results">Results</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a><a href="#docs">Docs</a>
+  <a href="#why">Why</a><a href="#dashboard">Dashboard</a><a href="#lenses">Method</a><a href="#results">Results</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a><a href="#docs">Docs</a>
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
@@ -218,7 +227,7 @@
   <div id="stage">
     <div id="tree" class="panel" role="group" aria-label="Failure modes found"></div>
     <div id="gap"></div>
-    <div id="diag" class="panel" role="region" aria-label="Diagnosis of one failed run"></div>
+    <div id="diag" class="panel" role="region" aria-label="Diagnosis of one failed rollout"></div>
   </div>
   <div id="tip" aria-hidden="true"></div>
   <div id="hero-foot">
@@ -228,7 +237,7 @@
       <div class="seg" role="group" aria-label="Analysis steps"><button type="button" data-step>Score</button><button type="button" data-step>Failures</button><button type="button" data-step>Causes</button><button type="button" data-step>Evidence</button></div>
       <button type="button" id="play">Pause</button>
     </div>
-    <p class="fine">Real results from AutoFA's <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">published example reports</a>, diagnosed by GPT-6.1 Sol. This is a view of failures, not a model ranking, and AI diagnoses can be wrong.</p>
+    <p class="fine">Real results from AutoFA's <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">published example reports</a>, each diagnosed in two agentic passes with GPT-6.1 Sol. A rollout is one attempt at one task. This is a view of failures, not a model ranking, and AI diagnoses can be wrong.</p>
   </div>
 </header>
 
@@ -239,7 +248,7 @@
   <p class="lead">Two models with the same score can need very different work. AutoFA shows what’s behind the failures, so you spend training, reward and benchmark effort where it counts.</p>
   <div class="use"><div class="fig"><b>21%</b><span>of Nemotron 3.5 Super VL’s failures on CharXiv</span></div><div><h3>Choose the right training data</h3><p>The model read the chart correctly, then named an answer anyway when the right one was “none”.</p></div><div class="do"><small>What you’d do</small><p>Add examples where “none” or “cannot tell” is correct. More ordinary chart questions wouldn’t fix this.</p></div></div>
   <div class="use"><div class="fig"><b>11%</b><span>of the same CharXiv failures</span></div><div><h3>Catch errors in the benchmark</h3><p>The answer key was wrong, not the model. The score counts these against the model all the same.</p></div><div class="do"><small>What you’d do</small><p>Correct the answer key before you compare models or train on the results.</p></div></div>
-  <div class="use"><div class="fig"><b>9 of 35</b><span>GLM-5.3 failures on DeepSWE</span></div><div><h3>Improve tasks and rewards</h3><p>The agent invented a rule the task never stated. In one run it deleted its own correct test to fit that rule.</p></div><div class="do"><small>What you’d do</small><p>Train on tasks with deliberate gaps, and give little or no reward for deleting a failing test without a reason.</p></div></div>
+  <div class="use"><div class="fig"><b>9 of 35</b><span>GLM-5.3 failures on DeepSWE</span></div><div><h3>Improve tasks and rewards</h3><p>The agent invented a rule the task never stated. In one rollout it deleted its own correct test to fit that rule.</p></div><div class="do"><small>What you’d do</small><p>Train on tasks with deliberate gaps, and give little or no reward for deleting a failing test without a reason.</p></div></div>
   <p class="again">Then check that it worked. <span>Each failure mode AutoFA discovers becomes a detector, so you can run the same check on your next checkpoint and see whether the failure is gone.</span></p>
   <p class="note">Findings and suggested fixes are from the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>.</p>
 </section>
@@ -262,53 +271,102 @@
 </section>
 
 <section class="sec reveal" id="lenses">
-  <div class="kicker">Approach</div>
+  <div class="kicker">Method</div>
   <h2>Causes specific enough to act on</h2>
-  <p class="lead">“The model misread the image” isn’t something you can fix. Here are the same 822 failed runs on BabyVision, explained two ways.</p>
+  <p class="lead">“The model misread the image” isn’t something you can fix. Here are the same 822 failed BabyVision rollouts, labeled with two taxonomies.</p>
   <div class="vs">
     <div class="was"><h3>With a broad category</h3><b>89%</b><span class="lab">Observation failure</span><p>The model misread the image. But what did it misread? You still don’t know what data to collect.</p></div>
-    <div class="now"><h3>With AutoFA</h3><dl>
-      <div><dt><b>43%</b><span>Misread the layout or structure</span></dt><dd>Train on questions that ask about layout detail.</dd></div>
-      <div><dt><b>31%</b><span>Misread an object or its attributes</span></dt><dd>Train on questions about single objects and their attributes.</dd></div>
-      <div><dt><b>11%</b><span>Misjudged a quantity</span></dt><dd>Train on counting and measuring.</dd></div>
+    <div class="now"><h3>With AutoFA’s v1 taxonomy</h3><dl>
+      <div><dt><b>43%</b><span>Misread the layout or structure <code>OBS-STR</code></span></dt><dd>Train on questions that ask about layout detail.</dd></div>
+      <div><dt><b>31%</b><span>Misread an object or its attributes <code>OBS-OBJ</code></span></dt><dd>Train on questions about single objects and their attributes.</dd></div>
+      <div><dt><b>11%</b><span>Misread a quantity or relation <code>OBS-VAL</code></span></dt><dd>Train on counting and measuring.</dd></div>
       <div class="rest"><dt><b>15%</b><span>Everything else</span></dt></div>
     </dl></div>
   </div>
-  <p class="note">Nemotron 3.5 Super VL, from the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>. The broad category comes from Scale AI’s taxonomy, which AutoFA builds on. AutoFA has added 13 failure modes so far. Seen one it misses? <a href="https://github.com/NVIDIA/AutoFA/issues/new?template=failure_mode_proposal.yml">Propose it</a>.</p>
-  <h3 class="sub3">Two ways to find the cause</h3>
-  <p>Classification sorts failures into known causes. Discovery finds the ones nobody has named yet, and those make the next classification sharper.</p>
+  <p class="note">Nemotron 3.5 Super VL, from the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>. The broad category comes from Scale AI’s taxonomy, which AutoFA builds on. Version 1 has 53 failure modes, 13 of them new. Seen one it misses? <a href="https://github.com/NVIDIA/AutoFA/issues/new?template=failure_mode_proposal.yml">Propose it</a>.</p>
+  <h3 class="sub3">How AutoFA finds the cause</h3>
+  <p>Classification sorts failures into known causes, so you can compare models and checkpoints. Discovery finds causes the taxonomy doesn’t cover.</p>
   <div class="tabs" role="tablist" data-tabs="lens">
-    <button class="on" data-t="disc">Failure discovery</button><button data-t="tax">Taxonomy classification</button>
+    <button class="on" data-t="tax">Taxonomy classification</button><button data-t="disc">Failure discovery</button>
   </div>
-  <div class="pane on" id="lens-disc"><div class="lens">
-    <div><small>Direction</small><p>Bottom-up: patterns emerge from the data</p></div>
-    <div><small>Question</small><p><em>What keeps going wrong in this run?</em></p></div>
-    <div><small>Output</small><p>Reusable Python detectors with coverage and evidence</p></div>
-    <div><small>Best for</small><p>New benchmarks, unknown mechanisms, regression detectors</p></div>
+  <div class="pane on" id="lens-tax"><div class="meth">
+    <ol>
+      <li><b>Read the whole rollout</b><p>The judge gets the messages, tool calls, results and grader evidence. Reference patches are never added, and the record lists any evidence that was missing.</p></li>
+      <li><b>Trace back to the earliest failure</b><p>It labels the first failure the rollout never recovers from. Later errors count as symptoms, so you fix the cause and not the error message.</p></li>
+      <li><b>Assign one failure mode</b><p>Each of the 53 modes says where the fault lies: the model, grader, environment, tool or context. A broken grader doesn’t get counted as a weak model.</p></li>
+      <li><b>Review the answer</b><p>A second pass can confirm, change or withdraw it. Each pass can be a single LLM call or an agent that searches the trace.</p></li>
+      <li><b>Say when the evidence isn’t there</b><p>If nothing supports a cause, AutoFA recommends human review. That happened for 23 of the 157 failures in the Nemotron report.</p></li>
+    </ol>
+    <figure class="back">
+      <figcaption>A real diagnosis, traced backward<span>Nemotron 3.5 Super VL, LiveCodeBench task 40</span></figcaption>
+      <div class="bk"><small>What the grader saw</small><code>Wrong answer at output_line_idx=0: 10 != 5</code></div>
+      <div class="bk"><small>Event 3: the submitted code</small><code>T = 0  # TODO: implement min_25 for bad numbers</code></div>
+      <div class="bk hit"><small>Event 2: earliest failure it never recovers from</small><code>I'm out of time. I'll output the code for the DP of G_k and a placeholder for T.</code></div>
+      <dl><div><dt>Failure mode</dt><dd>Satisficing <code>OWN-SAT</code></dd></div><div><dt>Fault side</dt><dd>Model</dd></div><div><dt>Evidence</dt><dd>Complete</dd></div><div><dt>Second pass</dt><dd>Confirmed</dd></div></dl>
+      <p>The log reports a wrong answer. The cause is a shortcut the model chose to take, and it did the same kind of thing in 29 of its 157 failures.</p>
+    </figure>
   </div></div>
-  <div class="pane" id="lens-tax"><div class="lens">
-    <div><small>Direction</small><p>Top-down: failures are mapped onto known categories</p></div>
-    <div><small>Question</small><p><em>How are failures distributed across known modes?</em></p></div>
-    <div><small>Output</small><p>One failure mode per rollout, with cited events</p></div>
-    <div><small>Best for</small><p>Comparable breakdowns across models, harnesses and runs</p></div>
+  <div class="pane" id="lens-disc"><div class="meth">
+    <ol>
+      <li><b>Read a sample of rollouts</b><p>An agent studies failures next to successes, 12 and 2 per sample by default, and looks for a mechanism they share.</p></li>
+      <li><b>Turn the idea into a detector</b><p>Each suspected cause becomes a Python function that uses patterns, parsing or an LLM. It can’t read the task’s target answer, and it abstains when evidence is missing.</p></li>
+      <li><b>Score it on failures and successes</b><p>The agent sees coverage and normalized precision right away, then keeps, rewrites or drops the detector. Behavior that’s just as common in successful rollouts scores poorly.</p></li>
+      <li><b>Test the claim itself</b><p>Separate judge sessions check sampled matches without being told the outcome. By default, the behavior must be there and must have contributed to the failure. Every confirmation needs a second, independent check.</p></li>
+      <li><b>Repeat, then score everything</b><p>By default, it stops once it has enough Good detectors and confirmed ones cover 80% of failed rollouts, or after five rounds. The final detectors run on the full dataset, and you can reuse them on your next checkpoint.</p></li>
+    </ol>
+    <figure class="back">
+      <figcaption>What a detector looks like<span>Shortened from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">detector guide</a></span></figcaption>
+<pre>def detect(item, llm_client=None):
+    text = trace.actions(item)
+    if not text.strip() or len(text) &gt; 32000:
+        <b>library.abstain("evidence unavailable")</b>
+
+    verdict = llm_client.classify_options(
+        text,
+        "Does the final assistant claim the "
+        "tests passed despite the latest "
+        "relevant test output showing failures, "
+        "with no later successful retest?",
+        options=["yes", "no",
+                 "insufficient_evidence"],
+        focus="full", max_chars=32000)
+
+    if verdict == "insufficient_evidence":
+        <b>library.abstain("not established")</b>
+    return verdict == "yes"</pre>
+      <p>The claim is specific enough to be proven wrong. Abstentions are recorded separately, so missing evidence isn’t mistaken for a clean rollout.</p>
+    </figure>
   </div></div>
+  <div class="hand"><div><b>Use them together</b><p>Classification can leave a large catch-all category. Point discovery at it, and AutoFA adds successful rollouts from the same run as controls, then looks for the causes inside.</p></div>
+    <div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa new --config taxonomy-classification.yaml --label RSN-OTH">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa new \
+    --config taxonomy-classification.yaml \
+    --label RSN-OTH</pre></div></div>
 </section>
 
 <section class="sec reveal" id="results">
   <div class="kicker">Results</div>
   <h2>More causes found, and more of them real</h2>
-  <p class="lead">A convincing but wrong explanation sends a team after the wrong fix. We compared AutoFA with a coding agent that writes detectors in one pass, on the same 4,110 failed attempts.</p>
+  <p class="lead">A convincing but wrong explanation sends a team after the wrong fix. We compared AutoFA with a coding agent that writes detectors in one pass, on the same 4,110 failed rollouts.</p>
   <div class="score">
-    <div class="big2"><div><b>31 <small>vs 1</small></b><p>good failure modes found across four separate benchmark runs</p></div><div><b>78–90% <small>vs 60–69%</small></b><p>of checked matches really showed the claimed behavior</p></div></div>
-    <div><div class="seg" role="group" aria-label="Measure"><button type="button" data-score>Good failure modes</button><button type="button" data-score>Claims that hold up</button></div>
+    <div class="big2"><div><b>31 <small>vs 1</small></b><p>failure modes graded Good across four separate benchmark runs</p></div><div><b>78–90% <small>vs 60–69%</small></b><p>detector adherence: checked matches where a judge confirmed the claimed behavior</p></div></div>
+    <div><div class="seg" role="group" aria-label="Measure"><button type="button" data-score>Good failure modes</button><button type="button" data-score>Detector adherence</button></div>
       <div class="leg"><span><i></i>AutoFA</span><span><i></i>One-pass agent</span></div><div id="score"></div><p class="note" id="score-say"></p></div>
   </div>
-  <p class="note">In the combined run, the two tied on overall score (0.75). The one-pass agent caught more failures, 63% against 53%, but a quarter of what it flagged wasn’t what it claimed. Failed attempts are from Nemotron 3.5 Super VL. <a href="https://huggingface.co/blog/nvidia/autofa">Read the full evaluation</a>.</p>
+  <p class="note">Precision was similar for both, 0.75 to 0.97. In the combined run the two tied on overall score (0.75): the one-pass agent covered more failures, 63% against 53%, but a quarter of its checked matches weren’t confirmed. All rollouts are from Nemotron 3.5 Super VL. <a href="https://huggingface.co/blog/nvidia/autofa">Read the full evaluation</a>.</p>
+  <h3 class="sub3">What a failure mode must prove to be graded Good</h3>
+  <p>It has to pass all four checks. Each one rules out a different way of being misled.</p>
+  <div class="grade">
+    <div><b>&gt; 1%</b><h4>Coverage</h4><p>Share of failed rollouts the detector flags.</p><p class="why">Rules out one-off failures.</p></div>
+    <div><b>≥ 5</b><h4>Distinct failed tasks</h4><p>Repeat attempts at one task count once.</p><p class="why">Rules out one hard task that failed many times.</p></div>
+    <div><b>≥ 0.70</b><h4>Normalized precision</h4><p>How often a match is a failure, set to a 30% failure rate so you can compare runs.</p><p class="why">Rules out habits that are common in successes too.</p></div>
+    <div><b>≥ 90%</b><h4>Detector adherence</h4><p>Share of checked matches where the judge confirms the full claim. Uncertain ones count against it.</p><p class="why">Rules out convincing stories that aren’t true.</p></div>
+  </div>
+  <p class="note">Normalized precision is 0.3c ÷ (0.3c + 0.7f), where c is coverage and f is the share of successful rollouts flagged. A Good grade is strong evidence, not proof: judges are AI models too, so AutoFA keeps the evidence for you to check. <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/metrics.md">Metric definitions</a>.</p>
 </section>
 
 <section class="sec reveal" id="workflows">
   <div class="kicker">Workflows</div>
-  <h2>From raw runs to explained failures</h2>
+  <h2>From evaluation runs to explained failures</h2>
   <p class="lead">Select any step to see what it answers, what you get and how to start it.</p>
   <div class="flow" id="flow" role="group" aria-label="AutoFA workflow steps">
     <button type="button" class="fn wide" data-flow="agent" aria-pressed="false"><b>Your coding agent</b><span>Set a goal, choose models, launch, monitor, explain</span></button>
@@ -336,11 +394,11 @@
       <div><small>How to start it</small><p class="how">Choose your runs when you start any workflow, or pass a folder with <code>--input ./eval-results</code>.</p><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/datasets.md">Datasets guide ↗</a></div>
     </div>
     <div class="fd" id="flow-preflight" hidden>
-      <div><h3>Check for cheating first</h3><p class="fq">Did the agent look up the answer or tamper with the grader?</p><ul><li>Screens passed runs as well as failed ones.</li><li>A judge reviews what the screen flags.</li><li>Reports what it finds without removing any runs. Off by default.</li></ul></div>
+      <div><h3>Check for cheating first</h3><p class="fq">Did the agent look up the answer or tamper with the grader?</p><ul><li>Screens passed rollouts as well as failed ones.</li><li>A judge reviews what the screen flags, without being told whether the rollout passed.</li><li>Reports what it finds without removing any rollouts. Off by default.</li></ul></div>
       <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa preflight cheating">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa preflight cheating</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/cheating-check.md">Cheating check guide ↗</a></div>
     </div>
     <div class="fd" id="flow-taxonomy" hidden>
-      <div><h3>Sort failures into known causes</h3><p class="fq">Which known failure mode does each failed run belong to?</p><ul><li>One cause per failed run, with the events that support it.</li><li>Separates model faults from harness, grader and environment faults.</li><li>Says so when the evidence doesn’t support any cause.</li><li><a href="#top">The results at the top of this page</a> came from this workflow.</li></ul></div>
+      <div><h3>Sort failures into known causes</h3><p class="fq">Which known failure mode does each failed rollout belong to?</p><ul><li>One failure mode per failed rollout, with the evidence that supports it.</li><li>Separates model faults from harness, grader and environment faults.</li><li>Says so when the evidence doesn’t support any cause.</li><li><a href="#top">The results at the top of this page</a> came from this workflow.</li></ul></div>
       <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa classify">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa classify</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md">Classification guide ↗</a></div>
     </div>
     <div class="fd" id="flow-discovery" hidden>
@@ -348,11 +406,11 @@
       <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">Detectors guide ↗</a></div>
     </div>
     <div class="fd" id="flow-efficiency" hidden>
-      <div><h3>See what failure costs</h3><p class="fq">How do correct and incorrect runs differ?</p><ul><li>Compares tokens, context, turns, tools and cost.</li><li>Runs alone or alongside failure discovery, on one evaluation run at a time.</li></ul></div>
+      <div><h3>See what failure costs</h3><p class="fq">How do correct and incorrect rollouts differ?</p><ul><li>Compares tokens, context, turns, tools and cost.</li><li>Tests each difference for significance (p &lt; 0.05). The summary needs at least 20 correct and 20 incorrect rollouts per metric.</li><li>Runs alone or alongside failure discovery, on one evaluation run at a time.</li></ul></div>
       <div><small>How to start it</small><p class="how">Start a <b>New analysis</b>, then turn it on under <b>Analysis settings &gt; Analyses to run</b>.</p><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/efficiency.md">Efficiency guide ↗</a></div>
     </div>
     <div class="fd" id="flow-rubric" hidden>
-      <div><h3>Measure one specific behavior</h3><p class="fq">Is this behavior visible in the trace, whether or not the run passed?</p><ul><li>You describe the behavior in a versioned rubric.</li><li>Each result is observed, not observed or insufficient evidence.</li></ul></div>
+      <div><h3>Measure one specific behavior</h3><p class="fq">Is this behavior visible in the trace, whether or not the rollout passed?</p><ul><li>You describe the behavior in a versioned rubric.</li><li>Each result is observed, not observed or insufficient evidence.</li></ul></div>
       <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa detect ./my-rubric.md --input ./eval-results">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa detect ./my-rubric.md --input ./eval-results</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/modular-detectors.md">Rubric detectors guide ↗</a></div>
     </div>
     <div class="fd" id="flow-library" hidden>

@@ -145,7 +145,7 @@
   // ---- panels ---------------------------------------------------------------
   function buildTree() {
     tree.textContent = '';
-    var root = el('div', 'root', pct() + ' score'); root.appendChild(el('span', '', data.failed + ' failures, by cause')); tree.appendChild(root);
+    var root = el('div', 'root', pct() + ' passed'); root.appendChild(el('span', '', data.failed + ' failures, by cause')); tree.appendChild(root);
     var fault = null;
     data.codes.forEach(function (c) {
       var m = data.modes[c];
@@ -206,14 +206,14 @@
     if (!data) return;
     var m = mode && stage === 3 && data.modes[mode]; cap.textContent = '';
     function b(t) { cap.appendChild(el('b', '', t)); } function s(t) { cap.appendChild(document.createTextNode(t)); }
-    if (stage === 0) { b(RUNS[run].name + ' scores ' + pct() + ' on LiveCodeBench.'); s(' The score can’t tell you why ' + data.failed + ' runs failed, or what to fix.'); }
+    if (stage === 0) { b(RUNS[run].name + ' passed ' + pct() + ' of its rollouts in this LiveCodeBench run.'); s(' The score can’t tell you why the other ' + data.failed + ' failed, or what to fix.'); }
     else if (stage === 1) { b('Open up the score and there are ' + data.failed + ' failures.'); s(' Logs show the symptoms, like these. They don’t show the cause.'); }
     else if (stage === 2 || !m) {
       var g = data.codes.reduce(function (n, k) { return n + (data.modes[k].fault === 'grader' ? data.modes[k].count : 0); }, 0);
-      b('AutoFA reads every failed run and finds the cause.'); s(g ? ' Here it traced ' + g + ' of ' + data.failed + ' failures to the grader, not the model.' : ' It also shows who was at fault.');
+      b('AutoFA traces each failed rollout back to the earliest failure it never recovers from.'); s(g ? ' Here it traced ' + g + ' of ' + data.failed + ' failures to the grader, not the model.' : ' It also shows who was at fault.');
     }
     else {
-      b(m.count + ' of ' + data.failed + ' failures. '); s(mode === 'no_supported_failure' ? 'The evidence didn’t support any known cause, so AutoFA sends these to a person instead of guessing.' : m.definition);
+      b(m.count + ' of ' + data.failed + ' failures. '); s(mode === 'no_supported_failure' ? 'The evidence didn’t support any known cause, so AutoFA recommends human review instead of guessing.' : m.definition);
       var o = RUNS.filter(function (r, i) { return i !== run && r.d && r.d.modes[mode]; }).map(function (r) { return r.name + ' (' + r.d.modes[mode].count + ')'; });
       if (o.length && mode !== 'no_supported_failure') s(' Also found in ' + o.join(' and ') + '.');
     }
@@ -291,8 +291,8 @@
       var u = ring.r / 200;
       ctx.fillStyle = 'rgba(255,255,255,' + sa + ')'; ctx.font = '400 ' + Math.round(80 * u) + 'px "Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif';
       ctx.fillText(pct(), 0, 14 * u);
-      ctx.fillStyle = 'rgba(176,186,196,' + sa + ')'; ctx.font = Math.max(12, Math.round(16 * u)) + 'px "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif'; ctx.fillText('on LiveCodeBench', 0, 46 * u);
-      ctx.fillStyle = rgba([255, 140, 122], sa * ease((born - .9) / .7)); ctx.fillText(data.failed + ' runs failed. Why?', 0, 74 * u);
+      ctx.fillStyle = 'rgba(176,186,196,' + sa + ')'; ctx.font = Math.max(12, Math.round(16 * u)) + 'px "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif'; ctx.fillText('of ' + data.scored.toLocaleString('en-US') + ' rollouts passed', 0, 46 * u);
+      ctx.fillStyle = rgba([255, 140, 122], sa * ease((born - .9) / .7)); ctx.fillText(data.failed + ' failed. Why?', 0, 74 * u);
       ctx.restore();
     }
     // What the log says about a failed run, before AutoFA explains it.
