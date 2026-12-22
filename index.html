@@ -45,42 +45,48 @@
   nav a.active{color:var(--ink)}
 
   /* hero */
-  .hero{position:relative;text-align:center;padding:64px 0 0;min-height:max(calc(100svh - 58px),780px);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+  .hero{position:relative;text-align:center;padding:26px 0 0;min-height:max(calc(100svh - 58px),820px);display:flex;flex-direction:column;overflow:hidden}
   #field{position:absolute;inset:0;width:100%;height:100%}
-  #hero-copy,#hero-foot{position:relative;z-index:2} #hero-copy{pointer-events:none} #hero-copy a{pointer-events:auto}
-  #hero-foot{margin-top:auto;padding-bottom:22px}
-  #modes{position:absolute;inset:0;z-index:1;pointer-events:none}
-  .mode{position:absolute;left:0;top:0;opacity:0;visibility:hidden;font:12px var(--mono);white-space:nowrap;color:rgb(var(--c));background:rgba(5,6,7,.9);border:1px solid rgba(var(--c),.3);border-radius:99px;padding:5px 11px;cursor:pointer;transition:opacity .4s,background .2s,border-color .2s}
-  .mode.show{opacity:1;visibility:visible;pointer-events:auto} .mode.on{background:linear-gradient(rgba(var(--c),.2),rgba(var(--c),.2)),#050607;border-color:rgb(var(--c));color:#fff}
-  #trace-tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s;font:12px var(--mono);color:var(--ink);background:rgba(5,6,7,.88);border:1px solid rgba(var(--c,139,226,52),.5);border-radius:7px;padding:5px 10px}
-  #trace-tip.show{opacity:1}
-  #mode-card{margin:0 auto 14px;max-width:680px;min-height:78px;color:var(--muted);font-size:15px;line-height:1.5;display:flex;flex-direction:column;justify-content:flex-end}
-  #mode-card b{color:rgb(var(--c));font-size:17px} #mode-card small{font:12px var(--mono);color:var(--dim)}
-  #hero-steps{display:inline-flex;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px;background:rgba(5,6,7,.7)}
-  #hero-steps button{font:12px var(--mono);color:var(--muted);background:none;border:0;border-radius:99px;padding:7px 13px;cursor:pointer}
-  #hero-steps button:hover{color:var(--ink)} #hero-steps button.on{background:rgba(var(--g),.22);color:rgb(var(--gl))}
-  #hero-pause{border-left:1px solid var(--line)!important;border-radius:0 99px 99px 0!important}
-  .legend{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin:12px 0 0;font:11px var(--mono);color:var(--muted)}
-  .legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:rgb(var(--c));margin-right:7px}
-  .legend em{font-style:normal;color:#7d8791}
+  #hero-copy,#stage,#hero-foot{position:relative;z-index:1} #hero-copy,#stage{pointer-events:none} #hero-copy a,#stage .panel{pointer-events:auto}
+  #stage{flex:1 1 0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(230px,310px) minmax(0,1fr) minmax(320px,390px);gap:26px;padding:18px 28px 10px;min-height:400px;text-align:left}
+  #gap{min-height:0}
+  .panel{align-self:center;max-height:100%;overflow:auto;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;scrollbar-width:thin;scrollbar-color:#2a2f36 transparent}
+  [data-stage="2"] #tree,[data-stage="3"] .panel{opacity:1;visibility:visible}
+  #tree{font:12px/1.35 var(--mono)} #tree .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tree .root{color:var(--ink);font-weight:700;font-size:14px;margin-bottom:6px}
+  #tree .group{color:rgb(var(--c));margin:9px 0 2px;font-weight:600} #tree .group span,#tree .ct{color:var(--dim);font-weight:400}
+  #tree .row{display:flex;gap:10px;justify-content:space-between;width:100%;text-align:left;font:inherit;color:var(--muted);background:none;border:0;border-left:1px solid rgba(var(--c),.35);padding:3px 8px 3px 14px;cursor:pointer;transition:background .2s,color .2s}
+  #tree .row:hover{color:var(--ink);background:rgba(var(--c),.08)} #tree .row[aria-pressed=true]{color:#fff;background:rgba(var(--c),.16);border-left:2px solid rgb(var(--c));padding-left:13px}
+  #tree .row[aria-pressed=true] .ct{color:rgb(var(--c))}
+  #diag{height:100%;max-height:520px;display:flex;flex-direction:column;overflow:hidden;background:rgba(8,10,12,.93);border:1px solid rgba(var(--c,139,226,52),.4);border-radius:12px}
+  .dh{padding:13px 16px 11px;border-bottom:1px solid var(--line)} .dh b{display:block;color:rgb(var(--c));font-size:16px;line-height:1.3} .dh small{font:12px var(--mono);color:var(--dim)}
+  .db{flex:1;overflow:auto;padding:12px 16px;scrollbar-width:thin;scrollbar-color:#2a2f36 transparent}
+  .part{margin-bottom:13px;overflow-wrap:anywhere} .part small{display:block;font:11.5px var(--mono);color:var(--dim);margin-bottom:2px} .part p{margin:0;font-size:14px;line-height:1.45;color:#cdd3da}
+  .part.cause p{color:var(--ink);font-weight:600} .part.ev{border-left:1px solid var(--line);padding-left:12px;margin-left:3px} .part.here{border-left:2px solid rgb(255,100,82)} .part.here small{color:rgb(255,130,112)}
+  .part code{display:block;margin-top:6px;font-size:12px;line-height:1.5;color:#cfe9b0;background:#050607;border:1px solid var(--line);border-radius:6px;padding:7px 9px;white-space:pre-wrap}
+  .dn{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--dim)}
+  .dn button,#play{font:12px var(--mono);color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 13px;cursor:pointer} .dn button:hover,#play:hover{border-color:rgba(var(--gl),.6)} .dn button:disabled{opacity:.35;cursor:default}
+  #tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;font:12px var(--mono);white-space:nowrap;color:var(--ink);background:rgba(5,6,7,.94);border:1px solid rgba(var(--c,139,226,52),.6);border-radius:7px;padding:5px 10px} #tip.show{opacity:1}
+  #hero-foot{padding:2px 24px 14px}
+  #caption{max-width:900px;min-height:48px;margin:0 auto 10px;color:var(--muted);font-size:16px;line-height:1.5;display:block} #caption b{color:var(--ink)}
+  .ctl{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center}
+  .seg{display:inline-flex;gap:3px;border:1px solid var(--line);border-radius:99px;padding:4px;background:rgba(5,6,7,.75)}
+  .seg button{font:12px var(--mono);color:var(--muted);background:none;border:0;border-radius:99px;padding:7px 12px;cursor:pointer;white-space:nowrap} .seg button:hover{color:var(--ink)} .seg button[aria-pressed=true]{background:rgba(var(--g),.24);color:rgb(var(--gl))}
+  .fine{margin:9px auto 0;max-width:1000px;font-size:12.5px;line-height:1.5;color:var(--dim)} .fine a{color:var(--muted);text-decoration:underline}
   :focus-visible{outline:2px solid rgb(var(--gl));outline-offset:2px}
   .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(var(--g),.4);background:rgba(var(--g),.08);color:rgb(var(--gl));border-radius:99px;padding:5px 14px;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
   .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:rgb(var(--gl));box-shadow:0 0 10px rgb(var(--gl));animation:pulse 2s infinite}
   @keyframes pulse{50%{opacity:.35}}
-  h1{font:430 clamp(38px,5.4vw,68px)/1.08 var(--serif);letter-spacing:-.02em;margin:18px 0 14px;padding-bottom:.08em;background:linear-gradient(180deg,#fff 30%,#aeb6c2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{font:430 clamp(36px,4.6vw,62px)/1.08 var(--serif);letter-spacing:-.02em;margin:12px 0 8px;padding-bottom:.08em;background:linear-gradient(180deg,#fff 30%,#aeb6c2);-webkit-background-clip:text;background-clip:text;color:transparent}
   h1 i{font-weight:700}
   .grad{background:linear-gradient(100deg,#fff 10%,rgb(var(--gl)) 55%,#4fd1a5 95%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
   @keyframes shine{to{background-position:200% center}}
-  .sub{max-width:520px;margin:0 auto 24px;color:var(--muted);font-size:19px;line-height:1.5}
+  .sub{max-width:900px;margin:0 auto 18px;padding:0;color:var(--muted);font-size:17px;line-height:1.5}
   .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .btn{padding:11px 22px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-weight:600;transition:.2s}
   .btn:hover{text-decoration:none;border-color:rgba(var(--g),.6);transform:translateY(-2px)}
   .btn.primary{background:#f2f4f7;color:#08090b;border-color:transparent}
 
-  .shot{margin-top:52px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px -30px rgba(var(--g),.35),0 0 0 1px rgba(var(--hi),.03);position:relative}
-  .shot .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0a0c0f}
-  .shot .bar i{width:11px;height:11px;border-radius:50%;background:#2a2f36}
-  .shot img{display:block;width:100%;height:auto}
 
   /* sections */
   section.sec{padding:84px 0 20px}
@@ -136,13 +142,20 @@
   tr:last-child td{border-bottom:0} th{color:var(--dim);font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
   td code{white-space:nowrap;color:rgb(var(--gl));font-size:13px} tbody tr{transition:background .2s} tbody tr:hover{background:rgba(var(--g),.06)}
   .tw{overflow-x:auto}
+  .cli{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--line);border-radius:12px}
   .diagram{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#0a0c0f;padding:14px;margin-bottom:22px}
 
   .notice{border:1px solid rgba(var(--g),.35);background:linear-gradient(180deg,rgba(var(--g),.09),rgba(var(--g),.02));border-radius:14px;padding:20px 24px;color:#d4dcc4}
   .notice b{color:rgb(var(--gl))}
   footer{margin-top:90px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:14px;text-align:center}
   footer a{color:var(--muted);margin:0 8px;display:inline-block}
-  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.pipe{grid-template-columns:minmax(0,1fr)}.arrow{height:26px;width:2px;margin:0 auto;background:linear-gradient(180deg,transparent,rgb(var(--gl)),transparent)}.hero{padding-top:36px;min-height:900px}#mode-card{min-height:118px}.sub{font-size:17px}.mode{font-size:11px;padding:5px 9px}#hero-steps button{padding:7px 9px}}
+  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.pipe{grid-template-columns:minmax(0,1fr)}.arrow{height:26px;width:2px;margin:0 auto;background:linear-gradient(180deg,transparent,rgb(var(--gl)),transparent)}.sub{font-size:17px}}
+  @media (max-width:999px){
+    .hero{padding-top:28px;min-height:0} .hero .sub{max-width:520px} #stage{display:contents}
+    #hero-copy{order:1} #hero-foot{order:2;padding:22px 16px 0} #gap{order:3;height:430px;margin:10px 8px;pointer-events:none} #diag{order:4} #tree{order:5}
+    .panel{position:relative;z-index:1;text-align:left;margin:0 16px 16px;align-self:stretch} #diag{height:440px} #tree{margin-bottom:28px;max-height:none} #tree .row{padding-top:8px;padding-bottom:8px}
+    #caption{min-height:96px;font-size:15px} .seg button{padding:8px 7px;font-size:11px;letter-spacing:-.02em}
+  }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -166,22 +179,22 @@
       <a class="btn" href="https://github.com/NVIDIA/AutoFA">Get the code</a>
     </div>
   </div>
-  <div id="modes" role="group" aria-label="Example failure modes"></div>
-  <div id="trace-tip" aria-hidden="true"></div>
-  <div id="hero-foot"><div class="wrap">
-    <p id="mode-card"></p>
-    <div id="hero-steps" role="group" aria-label="Animation steps">
-      <button type="button" data-step>Traces</button><button type="button" data-step>Locate</button><button type="button" data-step>Group</button><button type="button" data-step>Explain</button>
-      <button type="button" id="hero-pause">Pause</button>
+  <div id="stage">
+    <div id="tree" class="panel" role="group" aria-label="Failure modes found"></div>
+    <div id="gap"></div>
+    <div id="diag" class="panel" role="region" aria-label="Diagnosis of one failed run"></div>
+  </div>
+  <div id="tip" aria-hidden="true"></div>
+  <div id="hero-foot">
+    <p id="caption">Loading example results.</p>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Evaluated model"><button type="button" data-run>Nemotron 3.5 Super VL</button><button type="button" data-run>GLM-5.3-Flash</button><button type="button" data-run>Inkling-Small</button></div>
+      <div class="seg" role="group" aria-label="Analysis steps"><button type="button" data-step>Runs</button><button type="button" data-step>Failures</button><button type="button" data-step>Causes</button><button type="button" data-step>Evidence</button></div>
+      <button type="button" id="play">Pause</button>
     </div>
-    <p class="legend"><span style="--c:139,226,52">Model fault</span><span style="--c:255,184,77">Harness fault</span><span style="--c:96,190,255">Environment fault</span><em>Illustrative traces, real AutoFA taxonomy</em></p>
-  </div></div>
+    <p class="fine">Real results from AutoFA's <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">published example reports</a>, diagnosed by GPT-6.1 Sol. This is a view of failures, not a model ranking, and AI diagnoses can be wrong.</p>
+  </div>
 </header>
-
-<div class="wrap"><div class="shot reveal">
-  <div class="bar"><i></i><i></i><i></i></div>
-  <img src="img/welcome_screen-dark.png" alt="AutoFA home menu in the terminal">
-</div></div>
 
 <main class="wrap">
 <section class="sec reveal" id="why">
@@ -272,6 +285,8 @@ Aim for eight supported failure modes with high combined recall by end of day.</
     <div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv sync --python 3.12 --inexact&#10;uv run --no-sync autofa">Copy</button></div>
 <pre><span class="p">$</span> uv sync --python 3.12 --inexact
 <span class="p">$</span> uv run --no-sync autofa<span class="caret"></span></pre></div>
+    <p style="color:var(--muted)">The home menu opens in your terminal. Start a new analysis, classify failures by taxonomy, or browse saved results.</p>
+    <img class="cli" loading="lazy" src="img/welcome_screen-dark.png" alt="AutoFA home menu in the terminal, with options for a new analysis, taxonomy classification and the failure library">
   </div>
 </section>
 
