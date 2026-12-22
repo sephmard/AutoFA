@@ -119,7 +119,7 @@
 
   // ---- results ----------------------------------------------------------------
   var SCORE = [
-    { max: 13, unit: '', rows: [['BabyVision', 13, 0], ['ChartMuseum', 7, 0], ['CharXiv', 6, 0], ['ChartQA Pro', 5, 1], ['All four, one combined run', 7, 0]], say: 'Number of discovered failure modes that AutoFA’s metrics grade Good. The four checks are explained below.' },
+    { max: 13, unit: '', rows: [['BabyVision', 13, 0], ['ChartMuseum', 7, 0], ['CharXiv', 6, 0], ['ChartQA Pro', 5, 1], ['All four, one combined run', 7, 0]], say: 'Number of discovered failure modes that AutoFA’s metrics grade Good.' },
     { max: 100, unit: '%', rows: [['BabyVision', 88, 60], ['ChartMuseum', 90, 60], ['CharXiv', 89, 67], ['ChartQA Pro', 78, 69], ['All four, one combined run', 88, 75]], say: 'An LLM judge read a sample of the rollouts each detector flagged and checked whether the claimed behavior was there.' }
   ];
   var chart = $('score'), sb = [].slice.call(document.querySelectorAll('[data-score]'));
