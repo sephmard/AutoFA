@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Interactive hero. Every dot is one rollout from AutoFA's published example reports.
-// Failures turn red, gather by diagnosed failure mode, and open to show the evidence.
+// It opens on the benchmark score, drawn from those rollouts. The score then breaks apart: failures
+// turn red, gather by diagnosed failure mode, and open to show the evidence.
 // data/*.json is built from eval_data/example_reports by build_hero_data.py.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -40,11 +41,11 @@
     model: { c: [139, 226, 52], t: 'Model fault' }, grader: { c: [255, 184, 77], t: 'Grader fault' },
     unattributed: { c: [150, 168, 190], t: 'Needs human review' }
   };
-  var RED = [255, 100, 82], PASS = [150, 172, 128], HOLD = [1.6, 3, 2.6], READ = 9, IDLE = 30000;
+  var RED = [255, 100, 82], PASS = [150, 172, 128], FAIL = [92, 100, 110], HOLD = [4.2, 3.6, 3.2], READ = 9, IDLE = 30000;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W = 0, H = 0, top = 0, bot = 0, box = null, wide = true, dpr = 1;
   var run = 0, data = null, dots = [], hubs = [], notes = [], sel = -1, mode = null, hot = -1, feat = 0;
-  var stage = still ? 3 : 0, since = 0, G = 0, F = 0, born = 0, auto = !still, frozen = still;
+  var stage = still ? 3 : 0, since = 0, E = 0, G = 0, F = 0, ring = null, born = 0, auto = !still, frozen = still;
   var clock = 0, touched = 0, last = 0, raf = 0, visible = true, mx = -1e4, my = -1e4, px = 0, py = 0, seed = 1;
 
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -53,6 +54,7 @@
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
   function mix(a, b, k) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * k); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pct() { return (100 * (data.scored - data.failed) / data.scored).toFixed(1) + '%'; }
   function plain(code) { return PLAIN[code] || data.modes[code].name; }
   function colour(code) { return FAULT[data.modes[code].fault].c; }
 
@@ -70,7 +72,7 @@
   }
   function open(i, done) {
     load(i).then(function (d) {
-      run = i; data = d; sel = -1; mode = null; feat = 0; G = still ? 1 : 0; F = still ? 1 : 0; born = 0; since = 0;
+      run = i; data = d; sel = -1; mode = null; feat = 0; G = still ? 1 : 0; F = still ? 1 : 0; E = still || stage ? 1 : 0; born = 0; since = 0;
       runBtns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
       seed = 11 + i; dots = [];
       for (var k = 0; k < d.scored; k++) dots.push({ u: rnd(), v: rnd(), z: rnd(), a: (rnd() - .5) * 1.5 + (rnd() < .5 ? 0 : 3.14), l: 6 + rnd() * rnd() * 46, ph: rnd() * 6.283, w: rnd(), x: 0, y: 0, tx: 0, ty: 0, f: k < d.failed ? d.failures[k] : null });
@@ -103,6 +105,13 @@
       }
       hubs.forEach(function (h) { h.x = clamp(h.x, h.r + 6, box.w - h.r - 6); h.y = clamp(h.y, h.r + 6, box.h - h.r - 34); });
     }
+    // The score: every run on a ring, passes first, so the gap left over is the failures.
+    var R = Math.min(box.h / 2 - 6, W / 2 - 24, 230), rowsN = 9, cols = Math.ceil(data.scored / rowsN);
+    ring = { x: W / 2, y: box.y + box.h / 2, r: R };
+    dots.forEach(function (d, k) {
+      var n = d.f ? data.scored - data.failed + k : k - data.failed, a = -Math.PI / 2 + 6.2832 * ((n / rowsN | 0) + .5) / cols, r = R * (.7 + .3 * (n % rowsN) / (rowsN - 1));
+      d.rx = ring.x + Math.cos(a) * r; d.ry = ring.y + Math.sin(a) * r;
+    });
     var by = {}; hubs.forEach(function (h) { h.x += box.x; h.y += box.y; by[h.code] = h; });
     dots.forEach(function (d) {
       if (!d.f) return;
@@ -136,7 +145,7 @@
   // ---- panels ---------------------------------------------------------------
   function buildTree() {
     tree.textContent = '';
-    tree.appendChild(el('div', 'root', data.failed + ' failures'));
+    var root = el('div', 'root', pct() + ' score'); root.appendChild(el('span', '', data.failed + ' failures, by cause')); tree.appendChild(root);
     var fault = null;
     data.codes.forEach(function (c) {
       var m = data.modes[c];
@@ -197,9 +206,12 @@
     if (!data) return;
     var m = mode && stage === 3 && data.modes[mode]; cap.textContent = '';
     function b(t) { cap.appendChild(el('b', '', t)); } function s(t) { cap.appendChild(document.createTextNode(t)); }
-    if (stage === 0) { b(data.scored.toLocaleString('en-US') + ' real runs'); s(' of ' + RUNS[run].name + ' on LiveCodeBench. Each dot is one attempt at a coding problem.'); }
-    else if (stage === 1) { b(data.failed + ' failed.'); s(' A log gives you the symptom, like these. It doesn’t give you the cause.'); }
-    else if (stage === 2 || !m) { b('AutoFA reads every failed trace'); s(' and sorts the failures by cause, and by who was at fault.'); }
+    if (stage === 0) { b(RUNS[run].name + ' scores ' + pct() + ' on LiveCodeBench.'); s(' The score can’t tell you why ' + data.failed + ' runs failed, or what to fix.'); }
+    else if (stage === 1) { b('Open up the score and there are ' + data.failed + ' failures.'); s(' Logs show the symptoms, like these. They don’t show the cause.'); }
+    else if (stage === 2 || !m) {
+      var g = data.codes.reduce(function (n, k) { return n + (data.modes[k].fault === 'grader' ? data.modes[k].count : 0); }, 0);
+      b('AutoFA reads every failed run and finds the cause.'); s(g ? ' Here it traced ' + g + ' of ' + data.failed + ' failures to the grader, not the model.' : ' It also shows who was at fault.');
+    }
     else {
       b(m.count + ' of ' + data.failed + ' failures. '); s(mode === 'no_supported_failure' ? 'The evidence didn’t support any known cause, so AutoFA sends these to a person instead of guessing.' : m.definition);
       var o = RUNS.filter(function (r, i) { return i !== run && r.d && r.d.modes[mode]; }).map(function (r) { return r.name + ' (' + r.d.modes[mode].count + ')'; });
@@ -212,7 +224,7 @@
     stepBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', i === s); });
     if (s < 3) { sel = -1; mode = null; [].forEach.call(tree.querySelectorAll('.row'), function (b) { b.setAttribute('aria-pressed', false); }); }
     else if (sel < 0) { sel = 0; choose(find(RUNS[run].feature[feat])); }
-    if (still) { G = s > 1 ? 1 : 0; F = s > 0 ? 1 : 0; }
+    if (still) { G = s > 1 ? 1 : 0; F = E = s > 0 ? 1 : 0; }
     caption(); kick();
   }
   // The visitor took over: hold the tour, then pick it up again once they go quiet (see frame).
@@ -239,16 +251,19 @@
       var dep = .25 + d.z * .75, g = d.f ? ease(G * 1.6 - d.w * .6) : 0;
       var x = d.u * (W + 60) - 30 + Math.sin(T * .16 + d.ph) * 16 * dep + px * 46 * dep, y = top - 8 + d.v * (fh + 10) + Math.cos(T * .19 + d.ph * 2) * 11 * dep + py * 26 * dep;
       if (g > 0) { var sw = Math.sin(g * Math.PI) * 40 * (d.w - .5); x += (d.h.sx + d.tx - x) * g + sw; y += (d.h.sy + d.ty - y) * g - sw * .6; }
+      var e = ease(E * 1.5 - d.w * .5);
+      if (e < 1) { var kick = Math.sin(e * Math.PI) * 60 * d.z; x = d.rx + (x - d.rx) * e + (d.rx - ring.x) / ring.r * kick; y = d.ry + (y - d.ry) * e + (d.ry - ring.y) / ring.r * kick; }
       d.x = x; d.y = y; d.g = g; d.dep = dep;
       if (!d.f) lanes[Math.min(2, d.z * 3 | 0)].push(d);
     }
     // Passing runs, batched by depth.
+    var ec = ease(E), whole = 1 - ec;
     lanes.forEach(function (list, k) {
-      var a = [.34, .55, .8][k] * show * (1 - .3 * F) * (1 - .62 * G);
+      var a = ([.34, .55, .8][k] * ec + .95 * whole) * show * (1 - .3 * F) * (1 - .62 * G);
       ctx.beginPath(); list.forEach(function (d) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + Math.cos(d.a) * d.l, d.y + Math.sin(d.a) * d.l * .7); });
-      ctx.strokeStyle = rgba(PASS, a * .42); ctx.lineWidth = .7; ctx.stroke();
-      ctx.beginPath(); list.forEach(function (d) { var r = .6 + d.z * d.z * 1.5; ctx.moveTo(d.x + r, d.y); ctx.arc(d.x, d.y, r, 0, 6.283); });
-      ctx.fillStyle = rgba(mix(PASS, [225, 255, 185], .5), a); ctx.fill();
+      ctx.strokeStyle = rgba(PASS, a * .42 * ec); ctx.lineWidth = .7; ctx.stroke();
+      ctx.beginPath(); list.forEach(function (d) { var r = (.6 + d.z * d.z * 1.5) * ec + 2 * whole; ctx.moveTo(d.x + r, d.y); ctx.arc(d.x, d.y, r, 0, 6.283); });
+      ctx.fillStyle = rgba(mix(mix(PASS, [225, 255, 185], .5), [126, 205, 30], whole), a); ctx.fill();
     });
     // Keep the cause list readable by clearing the field behind it.
     if (wide && G > 0) {
@@ -262,15 +277,26 @@
       q.addColorStop(0, rgba(c, (on ? .26 : dim ? .05 : .12) * settled)); q.addColorStop(1, rgba(c, 0)); ctx.fillStyle = q; ctx.fillRect(h.sx - R, h.sy - R, R * 2, R * 2);
     });
     for (i = 0; i < data.failed; i++) {
-      d = dots[i]; var on = mode === d.f.mode, c = mix(mix(PASS, RED, F), colour(d.f.mode), d.g), a = (.4 + .6 * d.dep) * show;
+      d = dots[i]; var on = mode === d.f.mode, c = mix(mix(FAIL, RED, F), colour(d.f.mode), d.g), a = (.4 + .6 * d.dep) * show;
       a += (.95 - a) * Math.max(F * .6, d.g); if (mode && d.g > .5) a *= on ? 1 : .5;
       var ex = d.g > .02 ? d.x + (d.h.sx - d.x) * d.g * .8 + Math.cos(d.a) * d.l * (1 - d.g) : d.x + Math.cos(d.a) * d.l, ey = d.g > .02 ? d.y + (d.h.sy - d.y) * d.g * .8 + Math.sin(d.a) * d.l * .7 * (1 - d.g) : d.y + Math.sin(d.a) * d.l * .7;
-      ctx.strokeStyle = rgba(c, a * (on ? .34 : .2)); ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.fillStyle = rgba(c, a); ctx.beginPath(); ctx.arc(d.x, d.y, 1.2 + F * .5 + d.g * .6, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = rgba(c, a * (on ? .34 : .2) * ec); ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = rgba(c, a); ctx.beginPath(); ctx.arc(d.x, d.y, 1.2 + whole * .8 + F * .5 + d.g * .6, 0, 6.283); ctx.fill();
       if (F > .05 && F < .98) { ctx.strokeStyle = rgba(RED, (1 - F) * .8); ctx.beginPath(); ctx.arc(d.x, d.y, 2 + F * 14, 0, 6.283); ctx.stroke(); }
     }
+    // The score itself. It grows and fades as the ring breaks apart.
+    var sa = show * (1 - ease(E * 2.6));
+    if (sa > 0) {
+      ctx.save(); ctx.translate(ring.x, ring.y); var z = 1 + E * .9; ctx.scale(z, z); ctx.textAlign = 'center';
+      var u = ring.r / 200;
+      ctx.fillStyle = 'rgba(255,255,255,' + sa + ')'; ctx.font = '400 ' + Math.round(80 * u) + 'px "Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif';
+      ctx.fillText(pct(), 0, 14 * u);
+      ctx.fillStyle = 'rgba(176,186,196,' + sa + ')'; ctx.font = Math.max(12, Math.round(16 * u)) + 'px "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif'; ctx.fillText('on LiveCodeBench', 0, 46 * u);
+      ctx.fillStyle = rgba([255, 140, 122], sa * ease((born - .9) / .7)); ctx.fillText(data.failed + ' runs failed. Why?', 0, 74 * u);
+      ctx.restore();
+    }
     // What the log says about a failed run, before AutoFA explains it.
-    var na = ease((F - .5) * 2) * (1 - ease(G * 4));
+    var na = ease((F - .5) * 2) * ease((E - .6) / .4) * (1 - ease(G * 4));
     if (na > 0) {
       ctx.textAlign = 'left'; ctx.font = '12px "SF Mono",Menlo,Consolas,monospace';
       notes.forEach(function (n, k) {
@@ -302,8 +328,8 @@
       ctx.strokeStyle = rgba(sc, 1); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(s.x, s.y, pulse, 0, 6.283); ctx.stroke();
     }
     // Pointer: name the run underneath.
-    hot = near(mx, my); var hd = hot >= 0 && dots[hot];
-    tip.classList.toggle('show', !!hd); cv.style.cursor = hd && hd.f ? 'pointer' : '';
+    var over = onScore(); hot = over || stage === 0 ? -1 : near(mx, my); var hd = hot >= 0 && dots[hot];
+    tip.classList.toggle('show', !!hd); cv.style.cursor = over || (hd && hd.f) ? 'pointer' : '';
     if (hd) {
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hd.x, hd.y, 6, 0, 6.283); ctx.stroke();
       tip.textContent = hd.f ? stage < 2 ? 'Failed. Click to see why' : plain(hd.f.mode) : 'Passed';
@@ -311,6 +337,7 @@
       tip.style.transform = 'translate(' + clamp(hd.x + 12, 6, Math.max(6, W - tip.offsetWidth - 6)) + 'px,' + (hd.y + 12) + 'px)';
     }
   }
+  function onScore() { return stage === 0 && ring && mx > -1 && Math.hypot(mx - ring.x, my - ring.y) < ring.r + 8; }
   function near(x, y) {
     var best = -1, bd = 1e9; if (x < 0) return -1;
     dots.forEach(function (d, i) { var dx = d.x - x, dy = d.y - y, q = dx * dx + dy * dy, lim = d.f ? 196 : 49, w = d.f ? q * .3 : q; if (q < lim && w < bd) { bd = w; best = i; } });
@@ -322,6 +349,7 @@
     if (data) {
       if (!frozen) clock += dt;
       born += dt; since += dt; if (still) born = 9;
+      E = clamp(E + (stage > 0 ? dt / 1.7 : -dt / 1.3), 0, 1);
       F = clamp(F + (stage > 0 ? dt / 1.1 : -dt / .7), 0, 1); G = clamp(G + (stage > 1 ? dt / 1.7 : -dt / 1), 0, 1);
       var tx = mx > 0 && !frozen ? mx / W - .5 : 0, ty = mx > 0 && !frozen ? (my - top) / (bot - top) - .5 : 0; px += (tx - px) * .05; py += (ty - py) * .05;
       if (!auto && !frozen && now - touched > IDLE && !hero.querySelector(':focus-visible')) resume();
@@ -346,8 +374,11 @@
   hero.addEventListener('keydown', function () { touched = performance.now(); });
   diag.addEventListener('scroll', function () { touched = performance.now(); }, true);
   hero.addEventListener('pointerleave', function () { mx = my = -1e4; });
-  hero.addEventListener('click', function (e) { where(e); var i = near(mx, my); if (i >= 0 && dots[i].f) { take(); choose(i); } });
-  runBtns.forEach(function (b, i) { b.addEventListener('click', function () { take(); if (stage < 2) stage = 2; open(i, function () { setStage(3); }); }); });
+  hero.addEventListener('click', function (e) { where(e); if (onScore()) { resume(); setStage(1); return; } if (stage === 0) return; var i = near(mx, my); if (i >= 0 && dots[i].f) { take(); choose(i); } });
+  runBtns.forEach(function (b, i) { b.addEventListener('click', function () {
+    // Before the drill-down, show the new model's score and play from there. Otherwise stay on the evidence.
+    if (stage < 2 && !still) { stage = 0; resume(); open(i); } else { take(); stage = 3; open(i, function () { setStage(3); }); }
+  }); });
   stepBtns.forEach(function (b, i) { b.addEventListener('click', function () { take(); setStage(i); }); });
   play.addEventListener('click', function () { if (auto) { take(); frozen = true; } else resume(); kick(); });
   document.addEventListener('visibilitychange', kick);
