@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+  SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoFA: Automated failure analysis for models and agent harnesses</title>
+<meta name="description" content="AutoFA reads completed evaluation runs and explains why agents failed, using bottom-up failure discovery and top-down taxonomy classification.">
+<style>
+  :root { --bg:#0b0d0f; --panel:#14181c; --line:#262c33; --text:#e8ecef; --muted:#9aa5ae; --green:#76b900; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#fff; --panel:#f5f7f8; --line:#dde2e6; --text:#14181c; --muted:#56616b; --green:#5a8f00; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  a { color:var(--green); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
+  nav { border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  nav .wrap { display:flex; gap:24px; align-items:center; height:56px; overflow-x:auto; white-space:nowrap; }
+  nav a { color:var(--muted); font-size:14px; } nav a.brand { color:var(--text); font-weight:700; margin-right:auto; }
+  header { text-align:center; padding:72px 0 40px; }
+  header img.logo { max-width:420px; width:100%; height:auto; }
+  header p.tag { font-size:22px; color:var(--muted); margin:16px 0 28px; }
+  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { padding:10px 20px; border-radius:6px; border:1px solid var(--green); font-weight:600; }
+  .btn.primary { background:var(--green); color:#0b0d0f; } .btn:hover { text-decoration:none; opacity:.85; }
+  .hero-img { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; margin-top:40px; }
+  section { padding:48px 0; border-top:1px solid var(--line); }
+  h2 { font-size:28px; margin:0 0 8px; } .lead { color:var(--muted); margin:0 0 28px; max-width:720px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:17px; } .card p { margin:0; color:var(--muted); font-size:15px; }
+  .card h3 span { color:var(--green); }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th,td { text-align:left; padding:12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; } td code { color:var(--green); }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; font-size:14px; }
+  .diagram { width:100%; height:auto; }
+  .notice { border-left:3px solid var(--green); background:var(--panel); padding:14px 18px; border-radius:0 8px 8px 0; }
+  footer { border-top:1px solid var(--line); padding:32px 0 56px; color:var(--muted); font-size:14px; text-align:center; }
+  .dark-only { display:none; } .light-only { display:inline; }
+  @media (prefers-color-scheme: dark) { .dark-only { display:inline; } .light-only { display:none; } }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top">NVIDIA AutoFA</a>
+  <a href="#lenses">Approach</a><a href="#workflows">Workflows</a><a href="#quick-start">Quick start</a>
+  <a href="#docs">Docs</a><a href="https://github.com/NVIDIA/AutoFA">GitHub</a>
+</div></nav>
+
+<header id="top"><div class="wrap">
+  <img class="logo dark-only" src="img/autofa-logo-dark.svg" alt="NVIDIA AutoFA">
+  <img class="logo light-only" src="img/autofa-logo.svg" alt="NVIDIA AutoFA">
+  <p class="tag">Automated failure analysis for models and agent harnesses.</p>
+  <div class="btns">
+    <a class="btn primary" href="#quick-start">Quick start</a>
+    <a class="btn" href="https://github.com/NVIDIA/AutoFA">View on GitHub</a>
+    <a class="btn" href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">Tutorial</a>
+  </div>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/welcome_screen-dark.png">
+    <img class="hero-img" src="img/welcome_screen.png" alt="AutoFA home menu in the terminal">
+  </picture>
+</div></header>
+
+<main class="wrap">
+<section>
+  <h2>A reward tells you <em>that</em> an agent failed, not <em>why</em></h2>
+  <p class="lead">AutoFA reads completed evaluation runs (local NeMo Gym and Harbor folders, or remote EvalRDL runs) and explains their failures from complementary angles. Bottom-up discovery and top-down taxonomy classification run in parallel on the same data.</p>
+  <div class="grid">
+    <div class="card"><h3><span>Screen</span> first</h3><p>Preflight checks flag rollouts where the agent gamed the evaluation.</p></div>
+    <div class="card"><h3><span>Discover</span> (bottom-up)</h3><p>Claude Code or Codex mines traces for recurring failure mechanisms and writes reusable Python detectors with coverage and evidence.</p></div>
+    <div class="card"><h3><span>Classify</span> (top-down)</h3><p>An LLM or agentic judge labels each failed rollout with one mode from a fixed taxonomy, separating model faults from harness faults.</p></div>
+    <div class="card"><h3><span>Measure</span></h3><p>Compare tokens, context, turns, tool use and cost between correct and incorrect rollouts.</p></div>
+    <div class="card"><h3><span>Explore</span> and share</h3><p>Browse failure cards, source traces and highlighted evidence in a local library, then publish detectors and reuse them on new runs.</p></div>
+    <div class="card"><h3><span>Delegate</span></h3><p>Describe the goal to your coding agent and the bundled driver skill sets up, launches, monitors and explains the work.</p></div>
+  </div>
+</section>
+
+<section id="lenses">
+  <h2>Two lenses, one picture</h2>
+  <p class="lead">Discovery and taxonomy classification answer different questions and work best together.</p>
+  <table>
+    <tr><th></th><th>Failure discovery</th><th>Taxonomy classification</th></tr>
+    <tr><th>Direction</th><td>Bottom-up: patterns emerge from the data</td><td>Top-down: failures are mapped onto known categories</td></tr>
+    <tr><th>Question</th><td><em>What keeps going wrong in this run?</em></td><td><em>How are failures distributed across known modes?</em></td></tr>
+    <tr><th>Output</th><td>Reusable Python detectors with coverage and evidence</td><td>One failure mode per rollout, with cited events</td></tr>
+    <tr><th>Best for</th><td>New benchmarks, unknown mechanisms, regression detectors</td><td>Comparable breakdowns across models, harnesses and runs</td></tr>
+  </table>
+</section>
+
+<section id="workflows">
+  <h2>Workflows</h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/autofa-overview-dark.svg">
+    <img class="diagram" src="img/autofa-overview.svg" alt="AutoFA overview: NeMo Gym, Harbor and EvalRDL runs pass optional preflight cheating checks, then taxonomy classification and failure discovery run in parallel, with results landing in a browsable failure library that a coding agent can drive.">
+  </picture>
+  <table>
+    <tr><th>Workflow</th><th>What it answers</th><th>Start it with</th></tr>
+    <tr><td><strong>Preflight check: cheating</strong></td><td>Did the agent look up the answer or tamper with the grader?</td><td><code>autofa preflight cheating</code></td></tr>
+    <tr><td><strong>Failure discovery</strong></td><td>Which recurring mechanisms cause failures, and how many rollouts does each explain?</td><td><code>autofa run</code></td></tr>
+    <tr><td><strong>Efficiency metrics</strong></td><td>How do correct and incorrect rollouts differ in tokens, context, turns, tools and cost?</td><td>Analysis settings</td></tr>
+    <tr><td><strong>Taxonomy classification</strong></td><td>Which known failure mode does each failed rollout belong to?</td><td><code>autofa classify</code></td></tr>
+    <tr><td><strong>Rubric detection</strong></td><td>Is a versioned behavior criterion visibly present, independent of the outcome?</td><td><code>autofa detect</code></td></tr>
+  </table>
+</section>
+
+<section id="quick-start">
+  <h2>Quick start</h2>
+  <p class="lead">You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and a signed-in <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli/">Codex CLI</a>. No evaluation logs? The repository bundles three example LiveCodeBench runs you can browse or re-run.</p>
+  <pre>git clone https://github.com/NVIDIA/AutoFA.git
+cd AutoFA</pre>
+  <h3>Option A: ask your coding agent (recommended)</h3>
+  <p>Open the checkout in Claude Code or Codex and describe what you want:</p>
+  <pre>Read AGENTS.md, set up AutoFA, and analyze these runs: &lt;links or paths&gt;.
+Aim for eight supported failure modes with high combined recall by end of day.</pre>
+  <h3>Option B: run it yourself</h3>
+  <pre>uv sync --python 3.12 --inexact
+uv run --no-sync autofa</pre>
+  <p>AutoFA starts a local dashboard and prints a Library link (default <code>http://127.0.0.1:8765</code>) where you can browse failure cards, traces and reports.</p>
+</section>
+
+<section id="docs">
+  <h2>Documentation</h2>
+  <div class="grid">
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md"><h3>Agent setup</h3><p>Agent-driven setup and operation.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/workflows.md"><h3>Running an analysis</h3><p>Sessions, resume, batch runs and unattended discovery.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md"><h3>Taxonomy classification</h3><p>Top-down labelling of failed rollouts.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md"><h3>Detectors</h3><p>Writing, validating and scoring detectors.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md"><h3>Failure library</h3><p>Reports, saved libraries and publishing.</p></a>
+    <a class="card" href="https://github.com/NVIDIA/AutoFA/blob/main/docs/configuration.md"><h3>Configuration</h3><p>Models, endpoints and analysis settings.</p></a>
+  </div>
+</section>
+
+<section>
+  <div class="notice"><strong>Research preview.</strong> AutoFA is not yet ready for production use. Its code, configuration and output formats may change without backward compatibility. Findings are produced by AI agents and may be incomplete or inaccurate; review them before acting on them. Model-based judging needs your own model access, and selected trace content is sent to the providers you configure.</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a> · <a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a> · <a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a> · <a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
+  <p>Released under CC-BY-4.0 AND Apache-2.0. See <a href="https://github.com/NVIDIA/AutoFA/blob/main/LICENSE">LICENSE</a>.</p>
+</div></footer>
+</body>
+</html>
