@@ -62,6 +62,7 @@
   .dh{padding:13px 16px 11px;border-bottom:1px solid var(--line)} .dh b{display:block;color:rgb(var(--c));font-size:16px;line-height:1.3} .dh small{font:12px var(--mono);color:var(--dim)}
   .db{flex:1;overflow:auto;padding:12px 16px;scrollbar-width:thin;scrollbar-color:#2a2f36 transparent}
   .part{margin-bottom:13px;overflow-wrap:anywhere} .part small{display:block;font:11.5px var(--mono);color:var(--dim);margin-bottom:2px} .part p{margin:0;font-size:14px;line-height:1.45;color:#cdd3da}
+  .story{margin:0 0 14px;font:500 20px/1.3 var(--serif);color:#fff;text-wrap:balance} .db .src{font:11.5px var(--mono);color:var(--dim)}
   .part.cause p{color:var(--ink);font-weight:600} .part.ev{border-left:1px solid var(--line);padding-left:12px;margin-left:3px} .part.here{border-left:2px solid rgb(255,100,82)} .part.here small{color:rgb(255,130,112)}
   .part code{display:block;margin-top:6px;font-size:12px;line-height:1.5;color:#cfe9b0;background:#050607;border:1px solid var(--line);border-radius:6px;padding:7px 9px;white-space:pre-wrap}
   .dn{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--dim)}
@@ -106,16 +107,21 @@
   .card h3{margin:0 0 6px;font-size:18px;color:var(--ink)} .card p{margin:0;color:var(--muted);font-size:15px}
   .card .ic{font:12px var(--mono);color:rgb(var(--gl));margin-bottom:12px;display:block;letter-spacing:.08em}
 
-  /* pipeline */
-  .pipe{display:grid;grid-template-columns:1.15fr 30px 1fr 30px 1.1fr 30px 1.1fr;align-items:center;gap:6px;margin:8px 0 8px}
-  .node{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:16px;text-align:center;font-size:14px;color:var(--muted);transition:.4s}
-  .node b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
-  .node.on{border-color:rgba(var(--g),.7);box-shadow:0 0 30px rgba(var(--g),.25);color:var(--ink)}
-  .node.split{display:grid;gap:10px;padding:10px;background:none;border:0}
-  .node.split .node{padding:12px}
-  .arrow{height:2px;background:linear-gradient(90deg,transparent,rgb(var(--gl)),transparent);background-size:200% 100%;animation:flow 1.6s linear infinite}
-  @keyframes flow{to{background-position:-200% 0}}
-  .pipe-note{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0}
+  /* workflow diagram */
+  .fn{font:inherit;text-align:left;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;cursor:pointer;width:100%;transition:border-color .2s,background .2s}
+  .fn b{display:block;color:var(--ink);font-size:16px;line-height:1.3} .fn span{font-size:13.5px;line-height:1.4;display:block;margin-top:3px}
+  .fn:hover{border-color:rgba(var(--gl),.5)} .fn[aria-pressed=true]{border-color:rgb(var(--gl));background:linear-gradient(rgba(var(--g),.16),rgba(var(--g),.16)),#090b0e} .fn[aria-pressed=true] span{color:#cbd6bd}
+  .fn.wide{border-style:dashed;margin-bottom:16px;display:flex;align-items:baseline;justify-content:space-between;gap:6px 20px;flex-wrap:wrap} .fn.wide span{margin:0}
+  .fn.sm{padding:10px 14px} .fn.sm b{font-size:14px} .fn.sm span{font-size:12.5px;margin:0}
+  .fr{display:grid;grid-template-columns:1fr 44px 1fr 44px 1.7fr 44px 1fr;align-items:center} .fs{display:grid;gap:10px} .fx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fl{position:relative;height:1px;background:rgba(var(--gl),.35);margin:0 6px;overflow:visible} .fl:before{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border:solid rgba(var(--gl),.8);border-width:1px 1px 0 0;transform:rotate(45deg)}
+  .fl:after{content:"";position:absolute;top:-2px;left:0;width:5px;height:5px;border-radius:50%;background:rgb(var(--gl));animation:go 2.1s linear infinite} .fl:nth-of-type(2):after{animation-delay:.7s}
+  @keyframes down{0%{transform:translateY(0);opacity:0}15%,80%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+  @keyframes go{0%{transform:translateX(0);opacity:0}15%,80%{opacity:1}100%{transform:translateX(28px);opacity:0}}
+  .fp{margin-top:16px;border:1px solid rgba(var(--g),.35);border-radius:14px;background:rgba(8,10,12,.85);min-height:284px}
+  .fd{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 44px;padding:26px 28px;animation:fade .35s} .fd[hidden]{display:none} .fd>*{min-width:0}
+  .fd h3{font:430 26px/1.2 var(--serif);margin:0 0 6px} .fq{margin:0 0 12px;color:rgb(var(--gl))} .fd ul{margin:0;padding-left:18px;color:var(--muted)} .fd li{margin-bottom:6px}
+  .fd small{display:block;font:12px var(--mono);color:var(--dim);margin-bottom:8px} .fd .how{color:var(--ink);margin:0 0 16px} .fd code{color:#cfe9b0;font-size:.9em}
 
   /* tabs */
   .tabs{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:#090b0e;margin-bottom:22px;flex-wrap:wrap}
@@ -143,18 +149,17 @@
   td code{white-space:nowrap;color:rgb(var(--gl));font-size:13px} tbody tr{transition:background .2s} tbody tr:hover{background:rgba(var(--g),.06)}
   .tw{overflow-x:auto}
   .cli{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--line);border-radius:12px}
-  .diagram{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#0a0c0f;padding:14px;margin-bottom:22px}
 
   .notice{border:1px solid rgba(var(--g),.35);background:linear-gradient(180deg,rgba(var(--g),.09),rgba(var(--g),.02));border-radius:14px;padding:20px 24px;color:#d4dcc4}
   .notice b{color:rgb(var(--gl))}
   footer{margin-top:90px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:14px;text-align:center}
   footer a{color:var(--muted);margin:0 8px;display:inline-block}
-  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.pipe{grid-template-columns:minmax(0,1fr)}.arrow{height:26px;width:2px;margin:0 auto;background:linear-gradient(180deg,transparent,rgb(var(--gl)),transparent)}.sub{font-size:17px}}
+  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.fr,.fd{grid-template-columns:minmax(0,1fr)}.fr{gap:0}.fd{padding:20px}.fl{width:1px;height:22px;margin:5px auto}.fl:before{right:-3px;top:auto;bottom:0;transform:rotate(135deg)}.fl:after{left:-2px;top:0;animation-name:down}.sub{font-size:17px}}
   @media (max-width:999px){
     .hero{padding-top:28px;min-height:0} .hero .sub{max-width:520px} #stage{display:contents}
     #hero-copy{order:1} #hero-foot{order:2;padding:22px 16px 0} #gap{order:3;height:430px;margin:10px 8px;pointer-events:none} #diag{order:4} #tree{order:5}
     .panel{position:relative;z-index:1;text-align:left;margin:0 16px 16px;align-self:stretch} #diag{height:440px} #tree{margin-bottom:28px;max-height:none} #tree .row{padding-top:8px;padding-bottom:8px}
-    #caption{min-height:96px;font-size:15px} .seg button{padding:8px 7px;font-size:11px;letter-spacing:-.02em}
+    #caption{min-height:72px;font-size:15px} .seg button{padding:8px 7px;font-size:11px;letter-spacing:-.02em}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -235,33 +240,57 @@
 <section class="sec reveal" id="workflows">
   <div class="kicker">Workflows</div>
   <h2>From raw runs to explained failures</h2>
-  <p class="lead">Optional preflight checks run first, then discovery and classification run side by side and land in one browsable library.</p>
-  <div class="pipe" id="pipe">
-    <div class="node"><b>Eval runs</b>NeMo Gym · Harbor · EvalRDL</div>
-    <div class="arrow"></div>
-    <div class="node"><b>Preflight</b>optional cheating checks</div>
-    <div class="arrow"></div>
-    <div class="node split">
-      <div class="node"><b>Discovery</b>bottom-up detectors</div>
-      <div class="node"><b>Taxonomy</b>top-down labels</div>
+  <p class="lead">Select any step to see what it answers, what you get and how to start it.</p>
+  <div class="flow" id="flow" role="group" aria-label="AutoFA workflow steps">
+    <button type="button" class="fn wide" data-flow="agent" aria-pressed="false"><b>Your coding agent</b><span>Set a goal, choose models, launch, monitor, explain</span></button>
+    <div class="fr">
+      <button type="button" class="fn " data-flow="runs" aria-pressed="false"><b>Evaluation runs</b><span>NeMo Gym, Harbor, EvalRDL</span></button>
+      <i class="fl" aria-hidden="true"></i>
+      <button type="button" class="fn " data-flow="preflight" aria-pressed="false"><b>Preflight</b><span>Optional cheating check</span></button>
+      <i class="fl" aria-hidden="true"></i>
+      <div class="fs">
+        <button type="button" class="fn " data-flow="taxonomy" aria-pressed="false"><b>Taxonomy classification</b><span>Top-down: which known cause is it?</span></button>
+        <button type="button" class="fn " data-flow="discovery" aria-pressed="false"><b>Failure discovery</b><span>Bottom-up: what keeps going wrong?</span></button>
+        <div class="fx"><button type="button" class="fn sm" data-flow="efficiency" aria-pressed="false"><b>Efficiency metrics</b><span>Optional</span></button><button type="button" class="fn sm" data-flow="rubric" aria-pressed="false"><b>Rubric detection</b><span>Standalone</span></button></div>
+      </div>
+      <i class="fl" aria-hidden="true"></i>
+      <button type="button" class="fn " data-flow="library" aria-pressed="false"><b>Failure library</b><span>Cards, traces, reports, detectors</span></button>
     </div>
-    <div class="arrow"></div>
-    <div class="node"><b>Failure library</b>cards · traces · reports</div>
   </div>
-  <p class="pipe-note">Efficiency metrics run alongside or after discovery. A coding agent can drive every step.</p>
-  <br>
-  <div class="tw"><table>
-    <thead><tr><th>Workflow</th><th>What it answers</th><th>Start it with</th></tr></thead>
-    <tbody>
-    <tr><td><strong>Preflight: cheating</strong></td><td>Did the agent look up the answer or tamper with the grader?</td><td><code>autofa preflight cheating</code></td></tr>
-    <tr><td><strong>Failure discovery</strong></td><td>Which recurring mechanisms cause failures, and how many rollouts does each explain?</td><td><code>autofa run</code></td></tr>
-    <tr><td><strong>Efficiency metrics</strong></td><td>How do correct and incorrect rollouts differ in tokens, context, turns, tools and cost?</td><td>Analysis settings</td></tr>
-    <tr><td><strong>Taxonomy classification</strong></td><td>Which known failure mode does each failed rollout belong to?</td><td><code>autofa classify</code></td></tr>
-    <tr><td><strong>Rubric detection</strong></td><td>Is a versioned behavior criterion visibly present, independent of the outcome?</td><td><code>autofa detect</code></td></tr>
-    </tbody>
-  </table></div>
-  <br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="img/autofa-overview-dark.svg"><img class="diagram" src="img/autofa-overview-dark.svg" alt="AutoFA overview: NeMo Gym, Harbor and EvalRDL runs pass optional preflight cheating checks, then taxonomy classification and failure discovery run in parallel, with results landing in a browsable failure library that a coding agent can drive."></picture>
+  <div class="fp" id="flow-panel" aria-live="polite">
+    <div class="fd" id="flow-agent" hidden>
+      <div><h3>Your coding agent runs the show</h3><p class="fq">Tell Claude Code or Codex what you want to learn, in plain language.</p><ul><li>It helps choose models and effort, and picks the right workflow.</li><li>It launches the analysis and monitors progress.</li><li>It explains the findings and suggests what to do next.</li></ul></div>
+      <div><small>How to start it</small><p class="how">Open the AutoFA checkout in your agent and ask, or use the <code>/autofa-driver</code> skill in Claude Code (<code>$autofa-driver</code> in Codex).</p><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md">Agent setup guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-runs" hidden>
+      <div><h3>Bring runs you already have</h3><p class="fq">AutoFA reads finished evaluations. You don’t need to rerun anything.</p><ul><li>Local NeMo Gym and Harbor folders.</li><li>Remote EvalRDL runs.</li><li>Traces, rewards and whatever evidence the grader recorded.</li></ul></div>
+      <div><small>How to start it</small><p class="how">Choose your runs when you start any workflow, or pass a folder with <code>--input ./eval-results</code>.</p><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/datasets.md">Datasets guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-preflight" hidden>
+      <div><h3>Check for cheating first</h3><p class="fq">Did the agent look up the answer or tamper with the grader?</p><ul><li>Screens passed runs as well as failed ones.</li><li>A judge reviews what the screen flags.</li><li>Reports what it finds without removing any runs. Off by default.</li></ul></div>
+      <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa preflight cheating">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa preflight cheating</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/cheating-check.md">Cheating check guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-taxonomy" hidden>
+      <div><h3>Sort failures into known causes</h3><p class="fq">Which known failure mode does each failed run belong to?</p><ul><li>One cause per failed run, with the events that support it.</li><li>Separates model faults from harness, grader and environment faults.</li><li>Says so when the evidence doesn’t support any cause.</li><li><a href="#top">The results at the top of this page</a> came from this workflow.</li></ul></div>
+      <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa classify">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa classify</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md">Classification guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-discovery" hidden>
+      <div><h3>Find causes nobody listed</h3><p class="fq">What keeps going wrong in these runs?</p><ul><li>An agent mines traces for recurring failure patterns.</li><li>Each pattern becomes a reusable Python detector.</li><li>Every detector is scored, so you know which to keep.</li><li>You can start from a single category that classification found.</li></ul></div>
+      <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">Detectors guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-efficiency" hidden>
+      <div><h3>See what failure costs</h3><p class="fq">How do correct and incorrect runs differ?</p><ul><li>Compares tokens, context, turns, tools and cost.</li><li>Runs alone or alongside failure discovery, on one evaluation run at a time.</li></ul></div>
+      <div><small>How to start it</small><p class="how">Start a <b>New analysis</b>, then turn it on under <b>Analysis settings &gt; Analyses to run</b>.</p><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/efficiency.md">Efficiency guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-rubric" hidden>
+      <div><h3>Measure one specific behavior</h3><p class="fq">Is this behavior visible in the trace, whether or not the run passed?</p><ul><li>You describe the behavior in a versioned rubric.</li><li>Each result is observed, not observed or insufficient evidence.</li></ul></div>
+      <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa detect ./my-rubric.md --input ./eval-results">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa detect ./my-rubric.md --input ./eval-results</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/modular-detectors.md">Rubric detectors guide ↗</a></div>
+    </div>
+    <div class="fd" id="flow-library" hidden>
+      <div><h3>Browse, share and reuse</h3><p class="fq">Everything lands in a dashboard on your own machine.</p><ul><li>Failure cards with source traces and highlighted evidence.</li><li>HTML reports you can open offline.</li><li>Published detectors you can reuse on new runs.</li></ul></div>
+      <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md">Failure library guide ↗</a></div>
+    </div>
+  </div>
 </section>
 
 <section class="sec reveal" id="quick-start">
@@ -336,11 +365,12 @@ Aim for eight supported failure modes with high combined recall by end of day.</
   document.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
   var s=document.getElementById('spot');
   addEventListener('pointermove',function(e){s.style.opacity=1;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px'});
-  // pipeline highlight cycle
-  var steps=[['#pipe>.node:first-child'],['#pipe>.node:nth-child(3)'],['#pipe .split .node:nth-child(1)','#pipe .split .node:nth-child(2)'],['#pipe>.node:last-child']],i=0;
-  function tick(){document.querySelectorAll('#pipe .node.on').forEach(function(n){n.classList.remove('on')});
-    steps[i].forEach(function(q){var n=document.querySelector(q);if(n)n.classList.add('on')});i=(i+1)%steps.length}
-  tick();setInterval(tick,1500);
+  // workflow diagram
+  var flow=document.querySelectorAll('[data-flow]'),panel=document.getElementById('flow-panel');
+  function step(id,move){flow.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.flow===id)});
+    panel.querySelectorAll('.fd').forEach(function(p){p.hidden=p.id!=='flow-'+id});
+    if(move&&innerWidth<=760)panel.scrollIntoView({block:'nearest'})}
+  flow.forEach(function(b){b.addEventListener('click',function(){step(b.dataset.flow,true)})});step('taxonomy');
   // active nav link
   var links=[].slice.call(document.querySelectorAll('nav a[href^="#"]:not(.brand)'));
   var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});

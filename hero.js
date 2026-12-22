@@ -16,16 +16,36 @@
     { id: 'glm', name: 'GLM-5.3-Flash', feature: ['234:2', '242:2', '339:2'] },
     { id: 'inkling', name: 'Inkling-Small', feature: ['62:0', '364:0', '381:2'] }
   ];
+  // Plain-language names for AutoFA's taxonomy modes. The official name stays visible in the panel.
+  var PLAIN = {
+    'RSN-INF': 'Drew the wrong conclusion', 'OWN-SAT': 'Cut corners, called it done', 'RSN-SOB': 'Right rule, wrong scope',
+    'RSN-OTH': 'Other reasoning error', 'RSN-UAI': 'Made an unsupported assumption', 'OWN-IF': 'Didn’t follow instructions',
+    'RSN-CMS': 'Solved for the wrong thing', 'OWN-DKD': 'Lacked domain knowledge', 'RSN-STM': 'Got the geometry wrong',
+    'CTX-ST': 'Lost track, went in circles', 'GRD-EQV': 'Rejected a valid answer', 'GRD-REF': 'Answer key was wrong',
+    no_supported_failure: 'Not enough evidence to say'
+  };
+  // One-line summaries of the failures the tour opens, written from the diagnosis below them.
+  var STORY = {
+    'super 40:1': 'It ran out of time, left a placeholder, and submitted it.',
+    'super 62:0': 'The problem lists 1 2 3 as a valid answer. The grader rejected it.',
+    'super 67:0': 'Asked for Python. Answered in C++.',
+    'glm 234:2': 'It kept rechecking a solved step until its output budget ran out.',
+    'glm 242:2': 'It assumed Python can add a number to a list. It can’t.',
+    'glm 339:2': 'The problem asks for positive numbers. The answer key uses zero.',
+    'inkling 62:0': 'The problem lists 1 3 2 as a valid answer. The grader rejected it.',
+    'inkling 364:0': 'It worked out the approach was too slow, then submitted it anyway.',
+    'inkling 381:2': 'It used a variable it never defined.'
+  };
   var FAULT = {
     model: { c: [139, 226, 52], t: 'Model fault' }, grader: { c: [255, 184, 77], t: 'Grader fault' },
     unattributed: { c: [150, 168, 190], t: 'Needs human review' }
   };
-  var RED = [255, 100, 82], PASS = [150, 172, 128], HOLD = [1.8, 1.9, 2.4], READ = 9;
+  var RED = [255, 100, 82], PASS = [150, 172, 128], HOLD = [1.6, 3, 2.6], READ = 9, IDLE = 30000;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W = 0, H = 0, top = 0, bot = 0, box = null, wide = true, dpr = 1;
-  var run = 0, data = null, dots = [], hubs = [], sel = -1, mode = null, hot = -1, feat = 0;
+  var run = 0, data = null, dots = [], hubs = [], notes = [], sel = -1, mode = null, hot = -1, feat = 0;
   var stage = still ? 3 : 0, since = 0, G = 0, F = 0, born = 0, auto = !still, frozen = still;
-  var clock = 0, last = 0, raf = 0, visible = true, mx = -1e4, my = -1e4, px = 0, py = 0, seed = 1;
+  var clock = 0, touched = 0, last = 0, raf = 0, visible = true, mx = -1e4, my = -1e4, px = 0, py = 0, seed = 1;
 
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -33,6 +53,7 @@
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
   function mix(a, b, k) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * k); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function plain(code) { return PLAIN[code] || data.modes[code].name; }
   function colour(code) { return FAULT[data.modes[code].fault].c; }
 
   // ---- data -----------------------------------------------------------------
@@ -52,7 +73,7 @@
       run = i; data = d; sel = -1; mode = null; feat = 0; G = still ? 1 : 0; F = still ? 1 : 0; born = 0; since = 0;
       runBtns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
       seed = 11 + i; dots = [];
-      for (var k = 0; k < d.scored; k++) dots.push({ u: rnd(), v: rnd(), z: rnd(), a: rnd() * 6.283, l: 7 + rnd() * 17, ph: rnd() * 6.283, w: rnd(), x: 0, y: 0, tx: 0, ty: 0, f: k < d.failed ? d.failures[k] : null });
+      for (var k = 0; k < d.scored; k++) dots.push({ u: rnd(), v: rnd(), z: rnd(), a: (rnd() - .5) * 1.5 + (rnd() < .5 ? 0 : 3.14), l: 6 + rnd() * rnd() * 46, ph: rnd() * 6.283, w: rnd(), x: 0, y: 0, tx: 0, ty: 0, f: k < d.failed ? d.failures[k] : null });
       buildTree(); layout(); setStage(stage); if (done) done(); kick();
       RUNS.forEach(function (_, k) { load(k).then(caption, function () {}); });
     }, function () { cap.textContent = 'The example results could not be loaded. You can read them in the published reports linked below.'; });
@@ -88,6 +109,28 @@
       var h = by[d.f.mode], n = h.n++, r = h.m.count < 2 ? 0 : h.r * Math.sqrt((n + .5) / h.m.count), a = n * 2.39996;
       d.h = h; d.tx = Math.cos(a) * r; d.ty = Math.sin(a) * r;
     });
+    notes = pickNotes();
+  }
+
+  // The error a run's log reports, taken from the outcome evidence.
+  function symptom(f) {
+    var c = f.chain[f.chain.length - 1], text = (c ? c[2] + ' ' : '') + f.seen;
+    var v = '((?:-?\\d[\\d.]*\\d|-?\\d)(?: -?\\d+){0,3}|Yes|No)', m = text.match(new RegExp('output_line_idx=\\d+: ' + v + ' != ' + v + '(?![\\w.]*\\w)'));
+    if (m) return 'Wrong answer: ' + m[1] + ' != ' + m[2];
+    m = text.match(/\b(NameError|IndexError|TypeError|KeyError|ValueError|RecursionError|UnboundLocalError|ZeroDivisionError)\b/);
+    if (m) return m[1];
+    return /TimeoutException|Time Limit Exceeded/.test(text) ? 'Time limit exceeded' : /invalid syntax/.test(text) ? 'SyntaxError: invalid syntax' : '';
+  }
+  function pickNotes() {
+    var out = [], seen = {}, wrong = 0, max = wide ? 13 : 5;
+    dots.some(function (d) {
+      if (!d.f) return true;
+      var t = symptom(d.f), x = d.u * (W + 60) - 30, y = top - 8 + d.v * (bot - top + 10);
+      if (!t || seen[t] >= (/^W/.test(t) ? 1 : 2) || (/^W/.test(t) && wrong >= max * .6) || x < 20 || x > W - 225 || y < top + 22 || y > bot - 14) return false;
+      if (out.some(function (n) { return Math.abs(n.y - y) < 34 && Math.abs(n.x - x) < 250; })) return false;
+      seen[t] = (seen[t] || 0) + 1; if (/^W/.test(t)) wrong++; out.push({ d: d, t: t, x: x, y: y }); return out.length >= max;
+    });
+    return out;
   }
 
   // ---- panels ---------------------------------------------------------------
@@ -102,7 +145,7 @@
         var g = el('div', 'group', FAULT[fault].t + ' '); g.appendChild(el('span', '', n)); g.style.setProperty('--c', FAULT[fault].c.join(',')); tree.appendChild(g);
       }
       var b = el('button', 'row'); b.type = 'button'; b.dataset.mode = c; b.style.setProperty('--c', FAULT[m.fault].c.join(','));
-      b.title = m.name; b.appendChild(el('span', 'nm', m.name)); b.appendChild(el('span', 'ct', m.count));
+      b.title = m.name; b.appendChild(el('span', 'nm', plain(c))); b.appendChild(el('span', 'ct', m.count));
       b.addEventListener('click', function () { take(); choose(first(c)); });
       tree.appendChild(b);
     });
@@ -117,20 +160,25 @@
   function choose(i) {
     if (i < 0) return;
     sel = i; mode = data.failures[i].mode; if (stage !== 3) setStage(3);
-    var f = data.failures[i], m = data.modes[mode], list = peers(), at = list.indexOf(i), hit = false;
+    var f = data.failures[i], m = data.modes[mode], list = peers(), at = list.indexOf(i);
     diag.style.setProperty('--c', colour(mode).join(',')); diag.textContent = '';
-    var head = el('div', 'dh'); head.appendChild(el('b', '', m.name));
-    head.appendChild(el('small', '', 'Problem ' + f.task + ', attempt ' + (f.repeat + 1))); diag.appendChild(head);
+    var head = el('div', 'dh'); head.appendChild(el('b', '', plain(mode)));
+    head.appendChild(el('small', '', 'AutoFA label: ' + m.name)); diag.appendChild(head);
     var body = el('div', 'db'); body.tabIndex = 0; body.setAttribute('aria-label', 'Diagnosis evidence');
     function part(label, text, cls) { var p = el('div', 'part ' + (cls || '')); p.appendChild(el('small', '', label)); p.appendChild(el('p', '', text)); body.appendChild(p); return p; }
-    part('What happened', f.seen); part('Root cause', f.cause, 'cause');
-    f.chain.forEach(function (c) {
-      var here = f.at != null && c[0] === 'event ' + f.at && !hit; if (here) hit = true;
-      var p = part(c[0] === 'outcome/source evidence' ? 'outcome' : c[0].replace('event model_call:', 'model call ') + (here ? ', where it went wrong' : ''), c[1], 'ev' + (here ? ' here' : ''));
+    function event(c, here) {
+      var p = part(here ? 'Where it went wrong, ' + c[0] : c[0] === 'outcome/source evidence' ? 'Result' : c[0].replace('event model_call:', 'model call ').replace(/^e/, 'E'), c[1], 'ev' + (here ? ' here' : ''));
       // Some judge records only hold internal citation ids, which mean nothing here.
       var text = c[2].replace(/\s*\((?:cite-\d+(?:,| and)?\s*)+\)/g, '');
       if (text && !/^(?:cite-\d+[\s;,.]*(?:and\s)?)+/.test(text)) p.appendChild(el('code', '', text));
-    });
+    }
+    var story = STORY[RUNS[run].id + ' ' + f.task + ':' + f.repeat], key = f.at == null ? -1 : f.chain.findIndex(function (c) { return c[0] === 'event ' + f.at; });
+    if (story) body.appendChild(el('p', 'story', story)); else part('Root cause', f.cause, 'cause');
+    if (key >= 0) event(f.chain[key], true);
+    if (story) part('Root cause', f.cause);
+    part('What happened', f.seen);
+    f.chain.forEach(function (c, k) { if (k !== key) event(c, false); });
+    body.appendChild(el('small', 'src', 'LiveCodeBench problem ' + f.task + ', attempt ' + (f.repeat + 1)));
     diag.appendChild(body);
     var nav = el('div', 'dn');
     [['Previous', -1], ['Next', 1]].forEach(function (x, k) {
@@ -148,10 +196,10 @@
     var m = mode && stage === 3 && data.modes[mode]; cap.textContent = '';
     function b(t) { cap.appendChild(el('b', '', t)); } function s(t) { cap.appendChild(document.createTextNode(t)); }
     if (stage === 0) { b(data.scored.toLocaleString('en-US') + ' real runs'); s(' of ' + RUNS[run].name + ' on LiveCodeBench. Each dot is one attempt at a coding problem.'); }
-    else if (stage === 1) { b(data.failed + ' failed.'); s(' The score says which ones. It doesn’t say why.'); }
-    else if (stage === 2 || !m) { b('AutoFA reads every failed trace'); s(' and groups the failures by cause.'); }
+    else if (stage === 1) { b(data.failed + ' failed.'); s(' A log gives you the symptom, like these. It doesn’t give you the cause.'); }
+    else if (stage === 2 || !m) { b('AutoFA reads every failed trace'); s(' and sorts the failures by cause, and by who was at fault.'); }
     else {
-      b(m.name + '. '); s(mode === 'no_supported_failure' ? 'The evidence didn’t support any known cause, so AutoFA sends these to a person instead of guessing.' : m.definition);
+      b(m.count + ' of ' + data.failed + ' failures. '); s(mode === 'no_supported_failure' ? 'The evidence didn’t support any known cause, so AutoFA sends these to a person instead of guessing.' : m.definition);
       var o = RUNS.filter(function (r, i) { return i !== run && r.d && r.d.modes[mode]; }).map(function (r) { return r.name + ' (' + r.d.modes[mode].count + ')'; });
       if (o.length && mode !== 'no_supported_failure') s(' Also found in ' + o.join(' and ') + '.');
     }
@@ -165,8 +213,10 @@
     if (still) { G = s > 1 ? 1 : 0; F = s > 0 ? 1 : 0; }
     caption(); kick();
   }
-  // The visitor took over: stop the tour but keep the field alive.
-  function take() { auto = false; play.textContent = 'Play tour'; }
+  // The visitor took over: hold the tour, then pick it up again once they go quiet (see frame).
+  function take() { auto = false; touched = performance.now(); play.textContent = 'Play tour'; }
+
+  function resume() { auto = true; frozen = false; since = 0; play.textContent = 'Pause'; }
 
   // ---- drawing --------------------------------------------------------------
   function wrap(text) {
@@ -195,9 +245,14 @@
       var a = [.34, .55, .8][k] * show * (1 - .3 * F) * (1 - .62 * G);
       ctx.beginPath(); list.forEach(function (d) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + Math.cos(d.a) * d.l, d.y + Math.sin(d.a) * d.l * .7); });
       ctx.strokeStyle = rgba(PASS, a * .42); ctx.lineWidth = .7; ctx.stroke();
-      ctx.beginPath(); list.forEach(function (d) { var r = .8 + d.z * .8; ctx.moveTo(d.x + r, d.y); ctx.arc(d.x, d.y, r, 0, 6.283); });
+      ctx.beginPath(); list.forEach(function (d) { var r = .6 + d.z * d.z * 1.5; ctx.moveTo(d.x + r, d.y); ctx.arc(d.x, d.y, r, 0, 6.283); });
       ctx.fillStyle = rgba(mix(PASS, [225, 255, 185], .5), a); ctx.fill();
     });
+    // Keep the cause list readable by clearing the field behind it.
+    if (wide && G > 0) {
+      var clr = ctx.createLinearGradient(box.x - 20, 0, box.x + 70, 0); clr.addColorStop(0, 'rgba(0,0,0,' + (.9 * G) + ')'); clr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = clr; ctx.fillRect(0, top - 20, box.x + 70, fh + 40); ctx.globalCompositeOperation = 'source-over';
+    }
     var settled = ease((G - .55) / .45);
     hubs.forEach(function (h) {
       var c = FAULT[h.m.fault].c, on = mode === h.code, dim = mode && !on; if (settled <= 0) return;
@@ -212,10 +267,21 @@
       ctx.fillStyle = rgba(c, a); ctx.beginPath(); ctx.arc(d.x, d.y, 1.2 + F * .5 + d.g * .6, 0, 6.283); ctx.fill();
       if (F > .05 && F < .98) { ctx.strokeStyle = rgba(RED, (1 - F) * .8); ctx.beginPath(); ctx.arc(d.x, d.y, 2 + F * 14, 0, 6.283); ctx.stroke(); }
     }
+    // What the log says about a failed run, before AutoFA explains it.
+    var na = ease((F - .5) * 2) * (1 - ease(G * 4));
+    if (na > 0) {
+      ctx.textAlign = 'left'; ctx.font = '12px "SF Mono",Menlo,Consolas,monospace';
+      notes.forEach(function (n, k) {
+        var a = na * ease(F * 2 - 1 - k * .02), w = ctx.measureText(n.t).width + 16, x = clamp(n.d.x + 10, 6, W - w - 6), y = n.d.y - 11;
+        ctx.fillStyle = 'rgba(16,8,8,' + (.92 * a) + ')'; ctx.strokeStyle = rgba(RED, .45 * a); ctx.lineWidth = 1;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, 22, 6); else ctx.rect(x, y, w, 22); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,190,180,' + a + ')'; ctx.fillText(n.t, x + 8, y + 15);
+      });
+    }
     ctx.textAlign = 'center'; ctx.font = '11px "SF Mono",Menlo,Consolas,monospace';
     hubs.forEach(function (h) {
       var on = mode === h.code; if (settled <= .4 || (h.r < 24 && !on)) return;
-      var c = FAULT[h.m.fault].c, lines = wide || on ? wrap(h.m.name) : ['']; lines[lines.length - 1] += (lines[0] ? ' · ' : '') + h.m.count;
+      var c = FAULT[h.m.fault].c, lines = wide || on ? wrap(plain(h.code)) : ['']; lines[lines.length - 1] += (lines[0] ? ' · ' : '') + h.m.count;
       var lx = clamp(h.sx, 76, W - 76); if (!lines[0].match(/\D/)) lx = h.sx;
       lines.forEach(function (t, k) {
         var y = h.sy + h.r + 17 + k * 14; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(5,6,7,.85)'; ctx.strokeText(t, lx, y);
@@ -238,7 +304,7 @@
     tip.classList.toggle('show', !!hd); cv.style.cursor = hd && hd.f ? 'pointer' : '';
     if (hd) {
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hd.x, hd.y, 6, 0, 6.283); ctx.stroke();
-      tip.textContent = hd.f ? 'Problem ' + hd.f.task + ': ' + data.modes[hd.f.mode].name : 'Passed';
+      tip.textContent = hd.f ? stage < 2 ? 'Failed. Click to see why' : plain(hd.f.mode) : 'Passed';
       tip.style.setProperty('--c', (hd.f ? colour(hd.f.mode) : PASS).join(','));
       tip.style.transform = 'translate(' + clamp(hd.x + 12, 6, Math.max(6, W - tip.offsetWidth - 6)) + 'px,' + (hd.y + 12) + 'px)';
     }
@@ -250,12 +316,13 @@
   }
 
   function frame(now) {
-    raf = 0; var dt = clamp((now - last) / 1000, 0, .1); last = now;
+    raf = 0; var dt = clamp((now - last) / 1000, 0, .25); last = now;
     if (data) {
       if (!frozen) clock += dt;
       born += dt; since += dt; if (still) born = 9;
       F = clamp(F + (stage > 0 ? dt / 1.1 : -dt / .7), 0, 1); G = clamp(G + (stage > 1 ? dt / 1.7 : -dt / 1), 0, 1);
       var tx = mx > 0 && !frozen ? mx / W - .5 : 0, ty = mx > 0 && !frozen ? (my - top) / (bot - top) - .5 : 0; px += (tx - px) * .05; py += (ty - py) * .05;
+      if (!auto && !frozen && now - touched > IDLE && !hero.querySelector(':focus-visible')) resume();
       if (auto) {
         if (stage < 3) { if (since > HOLD[stage]) setStage(stage + 1); }
         else if (since > READ && !diag.matches(':hover')) {
@@ -273,12 +340,14 @@
     var r = hero.getBoundingClientRect(), over = e.target.closest && e.target.closest('#tree,#diag,#hero-foot,a,button');
     if (over) { mx = my = -1e4; } else { mx = e.clientX - r.left; my = e.clientY - r.top; }
   }
-  hero.addEventListener('pointermove', where);
+  hero.addEventListener('pointermove', function (e) { touched = performance.now(); where(e); });
+  hero.addEventListener('keydown', function () { touched = performance.now(); });
+  diag.addEventListener('scroll', function () { touched = performance.now(); }, true);
   hero.addEventListener('pointerleave', function () { mx = my = -1e4; });
   hero.addEventListener('click', function (e) { where(e); var i = near(mx, my); if (i >= 0 && dots[i].f) { take(); choose(i); } });
   runBtns.forEach(function (b, i) { b.addEventListener('click', function () { take(); if (stage < 2) stage = 2; open(i, function () { setStage(3); }); }); });
   stepBtns.forEach(function (b, i) { b.addEventListener('click', function () { take(); setStage(i); }); });
-  play.addEventListener('click', function () { if (auto) { take(); frozen = true; } else { auto = true; frozen = false; since = 0; play.textContent = 'Pause'; } kick(); });
+  play.addEventListener('click', function () { if (auto) { take(); frozen = true; } else resume(); kick(); });
   document.addEventListener('visibilitychange', kick);
   new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(hero);
   if (window.ResizeObserver) { var ro = new ResizeObserver(measure); ro.observe(hero); ro.observe(gap); } else addEventListener('resize', measure);
