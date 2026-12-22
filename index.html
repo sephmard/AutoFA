@@ -100,11 +100,17 @@
   .sec{text-align:center} .sec .lead{margin-inline:auto;text-wrap:balance} .mid{text-align:center} .sec .score,.sec .flow,.sec .fp,.sec .walk,.sec #browser,.sec .term,.sec .split,.sec .uses{text-align:left}
   .note{font-size:13px;color:var(--dim);margin:16px 0 0} .note a{color:var(--muted);text-decoration:underline}
 
+  /* film */
+  .film{position:relative;max-width:1200px;margin:34px auto 0} main .film.bleed{margin-inline:calc(50% - min(600px,50vw - 24px))} .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;border:1px solid rgba(var(--g),.35);background:#050607;box-shadow:0 30px 90px rgba(var(--g),.1)}
+  #film-play{position:absolute;left:50%;top:80%;margin:-46px;width:92px;height:92px;border:0;border-radius:50%;background:#f2f4f7;cursor:pointer;box-shadow:0 10px 50px #000;transition:transform .2s} #film-play:hover{transform:scale(1.07)} #film-play svg{width:42px;height:42px;display:block;margin:auto;fill:#08090b} .film.on #film-play{display:none}
+
+  @media (max-width:760px){#film-play{width:56px;height:56px;margin:-28px} #film-play svg{width:28px;height:28px}}
+
   /* drag to compare */
-  .split{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:30px;height:420px} .sl{align-self:center;transition:opacity .2s} .sl b{display:block;font:430 60px/1 var(--serif);color:#aab3bd} .sl span{display:block;font-size:18px;margin-top:8px}
+  .split{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:30px;height:470px} .sl{align-self:center;transition:opacity .2s} .sl b{display:block;font:430 60px/1 var(--serif);color:#aab3bd} .sl span{display:block;font-size:18px;margin-top:8px}
   .sf{position:relative;min-width:0} #dots{position:absolute;inset:0;width:100%;height:100%} #line{position:absolute;top:-8px;bottom:-8px;width:2px;margin-left:-1px;background:#fff;pointer-events:none} #line:after{content:"↔";position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:#fff;color:#08090b;font:600 18px/39px var(--sans);text-align:center;box-shadow:0 4px 24px #000}
   #drag{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y} .sf:focus-within:has(:focus-visible){outline:2px solid rgb(var(--gl));outline-offset:12px;border-radius:4px}
-  .sr2{display:grid;grid-template-rows:43fr 31fr 11fr 15fr;transition:opacity .2s} .sr2>div{display:grid;grid-template-columns:66px 1fr;gap:12px;align-items:center;border-left:3px solid rgb(var(--c));padding-left:14px;margin:2px 0;min-height:0} .sr2 b{font:430 32px/1 var(--serif);color:rgb(var(--c))} .sr2 span{font-size:16px;line-height:1.3;font-weight:600}
+  .sr2{display:grid;grid-template-rows:43fr 31fr 48px 34px 34px 34px;transition:opacity .2s} .sr2>div{display:grid;grid-template-columns:66px 1fr;gap:12px;align-items:center;border-left:3px solid rgb(var(--c));padding-left:14px;margin:2px 0;min-height:0} .sr2 b{font:430 32px/1 var(--serif);color:rgb(var(--c))} .sr2 span{font-size:16px;line-height:1.3;font-weight:600} .sr2 .s b{font-size:23px} .sr2 .s span{font-size:15px;font-weight:400;color:#c3cad1}
   .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:76px} .uses b{display:block;font:430 48px/1.15 var(--serif)} .uses p{margin:8px 0 0;font-size:19px} .uses .fix{font-size:16px;color:rgb(var(--gl));margin-top:4px}
 
   /* workflow diagram */
@@ -187,7 +193,7 @@
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
-  <a href="#why">Why</a><a href="#dashboard">Dashboard</a><a href="#lenses">Method</a><a href="#results">Results</a><a href="#workflows">Workflows</a><a href="#quick-start">Get started</a>
+  <a href="#film">Film</a><a href="#why">Why</a><a href="#dashboard">Dashboard</a><a href="#lenses">Method</a><a href="#results">Results</a><a href="#workflows">Workflows</a><a href="#quick-start">Get started</a>
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
@@ -221,6 +227,11 @@
 </header>
 
 <main class="wrap">
+<section class="sec reveal" id="film">
+  <h2>Meet <span class="grad">AutoFA</span> in 75 seconds</h2>
+  <div class="bleed film"><video controls playsinline preload="none" poster="img/film-poster.jpg" width="1920" height="1080" aria-label="AutoFA in 75 seconds. A silent film with on-screen text."><source src="img/autofa-film.mp4" type="video/mp4"></video><button type="button" id="film-play" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
+</section>
+
 <section class="sec reveal" id="why">
   <h2>Know <span class="grad">what to fix</span> next</h2>
   <p class="lead">“The model misread the image” isn’t something you can fix. Drag the line to see what AutoFA finds in the same failures.</p>
@@ -231,7 +242,9 @@
       <div style="--c:139,226,52"><b>43%</b><span>Layout or structure</span></div>
       <div style="--c:64,200,190"><b>31%</b><span>Object or attribute</span></div>
       <div style="--c:240,196,84"><b>11%</b><span>Quantity or relation</span></div>
-      <div style="--c:125,135,145"><b>15%</b><span>Everything else</span></div>
+      <div class="s" style="--c:128,170,240"><b>4%</b><span>Text or visual link</span></div>
+      <div class="s" style="--c:235,128,82"><b>8%</b><span>Faulty reasoning</span></div>
+      <div class="s" style="--c:190,140,230"><b>3%</b><span>Instructions or loops</span></div>
     </div>
   </div>
   <div class="uses">
@@ -239,7 +252,7 @@
     <div><b>11%</b><p>Wrong answer key</p><p class="fix">Fix the benchmark, not the model</p></div>
     <div><b>9 of 35</b><p>Invented a rule</p><p class="fix">Train on tasks with deliberate gaps</p></div>
   </div>
-  <p class="note">822 failed BabyVision rollouts, then failures on CharXiv (21%, 11%) and DeepSWE (9 of 35). From the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>.</p>
+  <p class="note">822 failed BabyVision rollouts, with shares under 10% read off the chart. Then failures on CharXiv (21%, 11%) and DeepSWE (9 of 35). From the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>.</p>
 </section>
 
 <section class="sec reveal" id="dashboard">
@@ -397,10 +410,13 @@
   function once(el,fn,at){var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:at||.35});o.observe(el)}
   function copy(b,t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)},function(){})}
 
+  (function(){var b=$('film-play'),v=document.querySelector('.film video'),f=v.parentNode;v.controls=false;
+    b.addEventListener('click',function(){v.play()});v.addEventListener('play',function(){f.classList.add('on');v.controls=true});v.addEventListener('ended',function(){f.classList.remove('on');v.controls=false;v.load()})})();
+
   // drag to compare: every dot is one failed rollout
   (function(){
     var c=$('dots'),x=c.getContext('2d'),r=$('drag'),line=$('line'),L=document.querySelector('.sl'),R=document.querySelector('.sr2'),N=822,pos=1,touched=false;
-    var C=[['139,226,52',.43],['64,200,190',.74],['240,196,84',.85],['125,135,145',1]];
+    var C=[['139,226,52',.43],['64,200,190',.74],['240,196,84',.85],['128,170,240',.89],['235,128,82',.97],['190,140,230',1]];
     function draw(){
       var w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!w)return;
       if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
