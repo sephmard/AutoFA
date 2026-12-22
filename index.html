@@ -14,7 +14,7 @@
 <style>
   :root {
     --g: 118,185,0; --gl: 139,226,52; --hi: 255,255,255;
-    --bg:#050607; --ink:#f2f4f7; --muted:#98a2ad; --dim:#69737d;
+    --bg:#050607; --ink:#f2f4f7; --muted:#98a2ad; --dim:#7d8791;
     --line: rgba(var(--hi),.10);
     --card: linear-gradient(180deg,#0c0e12,#07080a);
     --serif:"Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif;
@@ -29,12 +29,11 @@
 
   /* animated background */
   .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
-  .bg i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.34;animation:drift 22s ease-in-out infinite alternate}
+  .bg i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.1;animation:drift 22s ease-in-out infinite alternate}
   .bg i:nth-child(1){width:520px;height:520px;background:rgb(var(--g));top:-160px;left:-120px}
   .bg i:nth-child(2){width:460px;height:460px;background:#0a5c4a;top:30vh;right:-160px;animation-duration:28s;animation-delay:-6s}
   .bg i:nth-child(3){width:420px;height:420px;background:#274a0a;bottom:-180px;left:30vw;animation-duration:25s;animation-delay:-12s}
   @keyframes drift{to{transform:translate(90px,70px) scale(1.15)}}
-  .grid-bg{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(var(--hi),.035) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--hi),.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%)}
   #spot{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--g),.13),transparent 62%);transition:opacity .3s;opacity:0}
 
   /* nav */
@@ -46,20 +45,37 @@
   nav a.active{color:var(--ink)}
 
   /* hero */
-  .hero{text-align:center;padding:96px 0 56px}
+  .hero{position:relative;text-align:center;padding:64px 0 0;min-height:max(calc(100svh - 58px),780px);display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y}
+  #field{position:absolute;inset:0;width:100%;height:100%}
+  #hero-copy,#hero-foot{position:relative;z-index:2} #hero-copy{pointer-events:none} #hero-copy a{pointer-events:auto}
+  #hero-foot{margin-top:auto;padding-bottom:22px}
+  #modes{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .mode{position:absolute;left:0;top:0;opacity:0;visibility:hidden;font:12px var(--mono);white-space:nowrap;color:rgb(var(--c));background:rgba(5,6,7,.9);border:1px solid rgba(var(--c),.3);border-radius:99px;padding:5px 11px;cursor:pointer;transition:opacity .4s,background .2s,border-color .2s}
+  .mode.show{opacity:1;visibility:visible;pointer-events:auto} .mode.on{background:linear-gradient(rgba(var(--c),.2),rgba(var(--c),.2)),#050607;border-color:rgb(var(--c));color:#fff}
+  #trace-tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s;font:12px var(--mono);color:var(--ink);background:rgba(5,6,7,.88);border:1px solid rgba(var(--c,139,226,52),.5);border-radius:7px;padding:5px 10px}
+  #trace-tip.show{opacity:1}
+  #mode-card{margin:0 auto 14px;max-width:680px;min-height:78px;color:var(--muted);font-size:15px;line-height:1.5;display:flex;flex-direction:column;justify-content:flex-end}
+  #mode-card b{color:rgb(var(--c));font-size:17px} #mode-card small{font:12px var(--mono);color:var(--dim)}
+  #hero-steps{display:inline-flex;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px;background:rgba(5,6,7,.7)}
+  #hero-steps button{font:12px var(--mono);color:var(--muted);background:none;border:0;border-radius:99px;padding:7px 13px;cursor:pointer}
+  #hero-steps button:hover{color:var(--ink)} #hero-steps button.on{background:rgba(var(--g),.22);color:rgb(var(--gl))}
+  #hero-pause{border-left:1px solid var(--line)!important;border-radius:0 99px 99px 0!important}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin:12px 0 0;font:11px var(--mono);color:var(--muted)}
+  .legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:rgb(var(--c));margin-right:7px}
+  .legend em{font-style:normal;color:#7d8791}
+  :focus-visible{outline:2px solid rgb(var(--gl));outline-offset:2px}
   .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(var(--g),.4);background:rgba(var(--g),.08);color:rgb(var(--gl));border-radius:99px;padding:5px 14px;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
   .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:rgb(var(--gl));box-shadow:0 0 10px rgb(var(--gl));animation:pulse 2s infinite}
   @keyframes pulse{50%{opacity:.35}}
-  h1{font:430 clamp(40px,7vw,78px)/1.06 var(--serif);letter-spacing:-.02em;margin:22px 0 18px}
+  h1{font:430 clamp(38px,5.4vw,68px)/1.08 var(--serif);letter-spacing:-.02em;margin:18px 0 14px;padding-bottom:.08em;background:linear-gradient(180deg,#fff 30%,#aeb6c2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1 i{font-weight:700}
   .grad{background:linear-gradient(100deg,#fff 10%,rgb(var(--gl)) 55%,#4fd1a5 95%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
   @keyframes shine{to{background-position:200% center}}
-  .sub{max-width:700px;margin:0 auto 30px;color:var(--muted);font-size:19px;line-height:1.5}
+  .sub{max-width:520px;margin:0 auto 24px;color:var(--muted);font-size:19px;line-height:1.5}
   .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .btn{padding:11px 22px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-weight:600;transition:.2s}
   .btn:hover{text-decoration:none;border-color:rgba(var(--g),.6);transform:translateY(-2px)}
-  .btn.primary{background:rgb(var(--gl));color:#071100;border-color:transparent;box-shadow:0 0 28px rgba(var(--g),.35)}
-  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-  .stats span{font:12px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+  .btn.primary{background:#f2f4f7;color:#08090b;border-color:transparent}
 
   .shot{margin-top:52px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 90px -30px rgba(var(--g),.35),0 0 0 1px rgba(var(--hi),.03);position:relative}
   .shot .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0a0c0f}
@@ -126,12 +142,12 @@
   .notice b{color:rgb(var(--gl))}
   footer{margin-top:90px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:14px;text-align:center}
   footer a{color:var(--muted);margin:0 8px;display:inline-block}
-  @media (max-width:760px){.bg i{opacity:.2}.tabs{border-radius:18px}.pipe{grid-template-columns:minmax(0,1fr)}.arrow{height:26px;width:2px;margin:0 auto;background:linear-gradient(180deg,transparent,rgb(var(--gl)),transparent)}.hero{padding-top:64px}}
+  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.pipe{grid-template-columns:minmax(0,1fr)}.arrow{height:26px;width:2px;margin:0 auto;background:linear-gradient(180deg,transparent,rgb(var(--gl)),transparent)}.hero{padding-top:36px;min-height:900px}#mode-card{min-height:118px}.sub{font-size:17px}.mode{font-size:11px;padding:5px 9px}#hero-steps button{padding:7px 9px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="bg"><i></i><i></i><i></i><div id="spot"></div></div><div class="grid-bg"></div>
+<div class="bg"><i></i><i></i><i></i><div id="spot"></div></div>
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
@@ -139,21 +155,33 @@
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
-<header class="hero" id="top"><div class="wrap">
-  <span class="pill">Research preview</span>
-  <h1>Find out <span class="grad">why</span> your agents fail</h1>
-  <p class="sub">AutoFA is automated failure analysis for models and agent harnesses. A reward tells you <em>that</em> an agent failed. AutoFA reads the traces and tells you <em>why</em>.</p>
-  <div class="btns">
-    <a class="btn primary" href="#quick-start">Quick start</a>
-    <a class="btn" href="https://github.com/NVIDIA/AutoFA">View on GitHub</a>
-    <a class="btn" href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">Try the tutorial</a>
+<header class="hero" id="top">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap" id="hero-copy">
+    <span class="pill">Research preview</span>
+    <h1><i>AutoFA</i> Finds Why Agents Fail</h1>
+    <p class="sub">Automated failure analysis for models and agent harnesses. A reward tells you <em>that</em> an agent failed, not <em>why</em>.</p>
+    <div class="btns">
+      <a class="btn primary" href="#quick-start">Get started</a>
+      <a class="btn" href="https://github.com/NVIDIA/AutoFA">Get the code</a>
+    </div>
   </div>
-  <div class="stats"><span>NeMo Gym</span><span>Harbor</span><span>EvalRDL</span><span>Claude Code</span><span>Codex</span><span>Apache-2.0 · CC-BY-4.0</span></div>
-  <div class="shot reveal">
-    <div class="bar"><i></i><i></i><i></i></div>
-    <img src="img/welcome_screen-dark.png" alt="AutoFA home menu in the terminal">
-  </div>
-</div></header>
+  <div id="modes" role="group" aria-label="Example failure modes"></div>
+  <div id="trace-tip" aria-hidden="true"></div>
+  <div id="hero-foot"><div class="wrap">
+    <p id="mode-card"></p>
+    <div id="hero-steps" role="group" aria-label="Animation steps">
+      <button type="button" data-step>Traces</button><button type="button" data-step>Locate</button><button type="button" data-step>Group</button><button type="button" data-step>Explain</button>
+      <button type="button" id="hero-pause">Pause</button>
+    </div>
+    <p class="legend"><span style="--c:139,226,52">Model fault</span><span style="--c:255,184,77">Harness fault</span><span style="--c:96,190,255">Environment fault</span><em>Illustrative traces, real AutoFA taxonomy</em></p>
+  </div></div>
+</header>
+
+<div class="wrap"><div class="shot reveal">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img src="img/welcome_screen-dark.png" alt="AutoFA home menu in the terminal">
+</div></div>
 
 <main class="wrap">
 <section class="sec reveal" id="why">
@@ -304,5 +332,6 @@ Aim for eight supported failure modes with high combined recall by end of day.</
   links.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)so.observe(t)});
 })();
 </script>
+<script src="hero.js"></script>
 </body>
 </html>
