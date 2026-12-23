@@ -206,7 +206,7 @@
     if (!data) return;
     var m = mode && stage === 3 && data.modes[mode]; cap.textContent = '';
     function b(t) { cap.appendChild(el('b', '', t)); } function s(t) { cap.appendChild(document.createTextNode(t)); }
-    if (stage === 0) { b(RUNS[run].name + ' passed ' + pct() + ' of its rollouts in this LiveCodeBench run.'); s(' The score can’t tell you why the other ' + data.failed + ' failed, or what to fix.'); }
+    if (stage === 0) { b(RUNS[run].name + ' passed ' + pct() + ' of its rollouts in this LiveCodeBench run.');  }
     else if (stage === 1) { b('Open up the score and there are ' + data.failed + ' failures.'); s(' Logs show the symptoms, like these. They don’t show the cause.'); }
     else if (stage === 2 || !m) {
       var g = data.codes.reduce(function (n, k) { return n + (data.modes[k].fault === 'grader' ? data.modes[k].count : 0); }, 0);
