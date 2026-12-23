@@ -101,10 +101,13 @@
   .note{font-size:13px;color:var(--dim);margin:16px 0 0} .note a{color:var(--muted);text-decoration:underline}
 
   /* film */
-  .film{position:relative;max-width:1200px;margin:34px auto 0} main .film.bleed{margin-inline:calc(50% - min(600px,50vw - 24px))} .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;border:1px solid rgba(var(--g),.35);background:#050607;box-shadow:0 30px 90px rgba(var(--g),.1)}
+  .film{position:relative;max-width:1040px;margin:34px auto 0} main .film.bleed{margin-inline:calc(50% - min(520px,50vw - 24px))} .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;border:1px solid rgba(var(--g),.35);background:#050607;box-shadow:0 30px 90px rgba(var(--g),.1)}
   #film-play{position:absolute;left:50%;top:80%;margin:-46px;width:92px;height:92px;border:0;border-radius:50%;background:#f2f4f7;cursor:pointer;box-shadow:0 10px 50px #000;transition:transform .2s} #film-play:hover{transform:scale(1.07)} #film-play svg{width:42px;height:42px;display:block;margin:auto;fill:#08090b} .film.on #film-play{display:none}
 
   @media (max-width:760px){#film-play{width:56px;height:56px;margin:-28px} #film-play svg{width:28px;height:28px}}
+
+  .chs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:22px 0 26px} .chs button{font:14px var(--sans);color:var(--muted);background:none;border:1px solid transparent;border-radius:99px;padding:8px 15px;cursor:pointer} .chs button:hover{color:var(--ink)} .chs button[aria-pressed=true]{color:rgb(var(--gl));border-color:rgba(var(--gl),.5)} .chs i{width:1px;background:var(--line);margin:6px 10px}
+  #ch-name{font-size:13px;color:var(--muted);margin-left:10px} #demo .term.big pre{min-height:0}
 
   /* drag to compare */
   .split{display:grid;grid-template-columns:190px minmax(0,1fr) 250px;gap:30px;height:470px} .sl{align-self:center;transition:opacity .2s} .sl b{display:block;font:430 60px/1 var(--serif);color:#aab3bd} .sl span{display:block;font-size:18px;margin-top:8px}
@@ -162,6 +165,8 @@
   .smp{display:grid;grid-template-columns:repeat(7,1fr);gap:18px;max-width:380px} .smp i{aspect-ratio:1;border-radius:50%;background:rgb(255,100,82)} .smp .p{background:rgb(var(--g))}
   .screen dl.gate{grid-template-columns:1fr;gap:18px;margin:0} .gate>div{display:grid;grid-template-columns:1fr auto;align-items:baseline} .screen .gate dt{font-size:17px;color:var(--ink)} .gate dd{font:430 34px/1 var(--serif);color:rgb(var(--gl))}
   .chk{list-style:none;margin:0 0 28px;padding:0 0 24px;border-bottom:1px solid var(--line)} .chk li{font-size:17px;padding:6px 0} .chk li:before{content:"✓";color:rgb(var(--gl));margin-right:12px}
+  .lab label{display:grid;grid-template-columns:1fr auto;font-size:16px;margin-bottom:14px} .lab output{font:600 16px var(--mono);color:rgb(var(--gl))} .lab input{grid-column:1/-1;width:100%;margin:8px 0 0;accent-color:rgb(var(--gl));height:22px;cursor:pointer}
+  .lg{display:flex;align-items:center;gap:22px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px} .lg>b{font:430 46px/1 var(--serif);min-width:112px} .lg>span>span{display:block;font-size:14px;line-height:1.5;color:var(--muted)} .lab .cap{margin-top:14px;font-size:13px}
   #walk-play{font:13px var(--sans);color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer} #walk-play:hover{color:var(--ink)}
   .term.big{max-width:820px;margin:0 auto} .term.big pre{min-height:142px;white-space:pre-wrap;overflow-wrap:anywhere} .term .d{color:var(--dim)}
   .more{margin:44px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center}
@@ -193,7 +198,7 @@
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
-  <a href="#film">Film</a><a href="#why">Why</a><a href="#dashboard">Dashboard</a><a href="#lenses">Method</a><a href="#results">Results</a><a href="#workflows">Workflows</a><a href="#quick-start">Get started</a>
+  <a href="#why">Why</a><a href="#dashboard">Evidence</a><a href="#workflows">Workflows</a><a href="#lenses">Method</a><a href="#results">Results</a><a href="#demo">Demo</a><a href="#quick-start">Get started</a>
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
@@ -205,8 +210,8 @@
     <p class="sub">A benchmark score tells you how often a model fails. AutoFA tells you why, so you know what to fix.</p>
     <div class="btns">
       <a class="btn primary" href="#quick-start">Get started</a>
+      <a class="btn" href="#demo">Watch the demo</a>
       <a class="btn" href="https://github.com/NVIDIA/AutoFA">Get the code</a>
-      <a class="btn" href="https://huggingface.co/blog/nvidia/autofa">Read the launch post</a>
     </div>
   </div>
   <div id="stage">
@@ -227,14 +232,9 @@
 </header>
 
 <main class="wrap">
-<section class="sec reveal" id="film">
-  <h2>Meet <span class="grad">AutoFA</span> in 75 seconds</h2>
-  <div class="bleed film"><video controls playsinline preload="none" poster="img/film-poster.jpg" width="1920" height="1080" aria-label="AutoFA in 75 seconds. A silent film with on-screen text."><source src="img/autofa-film.mp4" type="video/mp4"></video><button type="button" id="film-play" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
-</section>
-
 <section class="sec reveal" id="why">
   <h2>Know <span class="grad">what to fix</span> next</h2>
-  <p class="lead">“The model misread the image” isn’t something you can fix. Drag the line to see what AutoFA finds in the same failures.</p>
+  <p class="lead">“The model misread the image” isn’t something you can fix. Drag to see what is.</p>
   <div class="split" id="split">
     <div class="sl"><b>89%</b><span>Observation failure</span></div>
     <div class="sf"><canvas id="dots" aria-hidden="true"></canvas><i id="line"></i><input type="range" id="drag" min="0" max="100" value="100" step="1" aria-label="Compare a broad label with AutoFA's causes"></div>
@@ -248,11 +248,11 @@
     </div>
   </div>
   <div class="uses">
-    <div><b>21%</b><p>Couldn’t answer “none”</p><p class="fix">Add examples where “none” is right</p></div>
-    <div><b>11%</b><p>Wrong answer key</p><p class="fix">Fix the benchmark, not the model</p></div>
-    <div><b>9 of 35</b><p>Invented a rule</p><p class="fix">Train on tasks with deliberate gaps</p></div>
+    <div><b>21%</b><p>Couldn’t answer “none”</p><p class="fix">Fix the training data</p></div>
+    <div><b>11%</b><p>Wrong answer key</p><p class="fix">Fix the benchmark</p></div>
+    <div><b>9 of 35</b><p>Invented a rule</p><p class="fix">Fix the training tasks</p></div>
   </div>
-  <p class="note">822 failed BabyVision rollouts, with shares under 10% read off the chart. Then failures on CharXiv (21%, 11%) and DeepSWE (9 of 35). From the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>.</p>
+  <p class="note">Top: 822 failed BabyVision rollouts, shares under 10% read off the chart. Below: CharXiv (21%, 11%) and DeepSWE (9 of 35). From the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>.</p>
 </section>
 
 <section class="sec reveal" id="dashboard">
@@ -269,65 +269,6 @@
     </div>
     <p class="note">AutoFA’s published example report, laid out to fit this page. Full traces aren’t hosted here.</p>
   </div>
-</section>
-
-<section class="sec reveal" id="lenses">
-  <h2>Fix the cause, <span class="grad">not the symptom</span></h2>
-  <p class="lead">AutoFA sorts failures into causes you know, and discovers the ones you don’t.</p>
-  <div class="mid"><div class="tabs" data-tabs="lens"><button type="button" class="on" data-t="tax" aria-pressed="true">Classify known causes</button><button type="button" data-t="disc" aria-pressed="false">Discover new ones</button></div></div>
-  <div class="pane on" id="lens-tax"><div class="walk">
-    <ol>
-      <li><button type="button"><b>Start from the failure</b></button></li>
-      <li><button type="button"><b>Trace back to where it began</b></button></li>
-      <li><button type="button"><b>Name the cause and who’s at fault</b></button></li>
-      <li><button type="button"><b>Check it with a second pass</b></button></li>
-    </ol>
-    <div class="screen">
-      <div class="bk" data-f="0"><small>What the grader saw</small><code>Wrong answer at output_line_idx=0: 10 != 5</code></div>
-      <div class="bk" data-f="1"><small>The submitted code</small><code>T = 0  # TODO: implement min_25 for bad numbers</code></div>
-      <div class="bk hit" data-f="1"><small>Earliest failure</small><code>I'm out of time. I'll output the code for the DP of G_k and a placeholder for T.</code></div>
-      <dl><div data-f="2"><dt>Cause</dt><dd>Satisficing <code>OWN-SAT</code></dd></div><div data-f="2"><dt>At fault</dt><dd>Model</dd></div><div data-f="3"><dt>Second pass</dt><dd class="ok">Confirmed</dd></div></dl>
-      <p class="cap">Real diagnosis: Nemotron 3.5 Super VL, LiveCodeBench task 40</p>
-    </div>
-  </div></div>
-  <div class="pane" id="lens-disc"><div class="walk">
-    <ol>
-      <li><button type="button"><b>Compare failures with successes</b></button></li>
-      <li><button type="button"><b>Write a detector you can reuse</b></button></li>
-      <li><button type="button"><b>Score it on both</b></button></li>
-      <li><button type="button"><b>Have separate judges test the claim</b></button></li>
-    </ol>
-    <div class="screen">
-      <div data-o="0"><div class="smp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i></div><p class="cap">12 failed and 2 successful rollouts per sample, by default</p></div>
-      <div data-o="1"><pre>def detect(item, llm_client=None):
-    text = trace.actions(item)
-    verdict = llm_client.classify_options(
-        text,
-        <b>"Does the final assistant claim the "
-        "tests passed despite the latest "
-        "relevant test output showing "
-        "failures?"</b>,
-        options=["yes", "no",
-                 "insufficient_evidence"])
-    if verdict == "insufficient_evidence":
-        library.abstain("not established")
-    return verdict == "yes"</pre><p class="cap">Shortened from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">detector guide</a></p></div>
-      <div data-o="2"><dl class="gate"><div><dt>Coverage</dt><dd>&gt; 1%</dd></div><div><dt>Distinct failed tasks</dt><dd>≥ 5</dd></div><div><dt>Normalized precision</dt><dd>≥ 0.70</dd></div></dl><p class="cap">Needed for a Good grade. <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/metrics.md">Metric definitions</a></p></div>
-      <div data-o="3"><ul class="chk"><li>The behavior is there</li><li>It contributed to the failure</li><li>A second, independent check agrees</li></ul><dl class="gate"><div><dt>Detector adherence</dt><dd>≥ 90%</dd></div></dl></div>
-    </div>
-  </div></div>
-  <p class="note mid"><button type="button" id="walk-play">Pause</button></p>
-</section>
-
-<section class="sec reveal" id="results">
-  <h2>More causes found, and <span class="grad">more of them real</span></h2>
-  <p class="lead">AutoFA against a coding agent that writes detectors in one pass, on the same 4,110 failed rollouts.</p>
-  <div class="score">
-    <div class="big2"><div><b>31 <small>vs 1</small></b><p>failure modes graded Good</p></div><div><b>78–90% <small>vs 60–69%</small></b><p>of checked matches confirmed</p></div></div>
-    <div><div class="seg" role="group" aria-label="Measure"><button type="button" data-score>Good failure modes</button><button type="button" data-score>Matches confirmed</button></div>
-      <div class="leg"><span><i></i>AutoFA</span><span><i></i>One-pass agent</span></div><div id="score"></div><p class="vh" id="score-say"></p></div>
-  </div>
-  <p class="note">In the combined run, the one-pass agent covered more failures (63% vs 53%) and the two tied on overall score. <a href="https://huggingface.co/blog/nvidia/autofa">Read the evaluation</a>.</p>
 </section>
 
 <section class="sec reveal" id="workflows">
@@ -385,19 +326,93 @@
   </div>
 </section>
 
+<section class="sec reveal" id="lenses">
+  <h2>Fix the cause, <span class="grad">not the symptom</span></h2>
+  <p class="lead">AutoFA sorts failures into causes you know, and discovers the ones you don’t.</p>
+  <div class="mid"><div class="tabs" data-tabs="lens"><button type="button" class="on" data-t="tax" aria-pressed="true">Classify known causes</button><button type="button" data-t="disc" aria-pressed="false">Discover new ones</button></div></div>
+  <div class="pane on" id="lens-tax"><div class="walk">
+    <ol>
+      <li><button type="button"><b>Start from the failure</b></button></li>
+      <li><button type="button"><b>Trace back to where it began</b></button></li>
+      <li><button type="button"><b>Name the cause and who’s at fault</b></button></li>
+      <li><button type="button"><b>Check it with a second pass</b></button></li>
+    </ol>
+    <div class="screen">
+      <div class="bk" data-f="0"><small>What the grader saw</small><code>Wrong answer at output_line_idx=0: 10 != 5</code></div>
+      <div class="bk" data-f="1"><small>The submitted code</small><code>T = 0  # TODO: implement min_25 for bad numbers</code></div>
+      <div class="bk hit" data-f="1"><small>Earliest failure</small><code>I'm out of time. I'll output the code for the DP of G_k and a placeholder for T.</code></div>
+      <dl><div data-f="2"><dt>Cause</dt><dd>Satisficing <code>OWN-SAT</code></dd></div><div data-f="2"><dt>At fault</dt><dd>Model</dd></div><div data-f="3"><dt>Second pass</dt><dd class="ok">Confirmed</dd></div></dl>
+      <p class="cap">Real diagnosis: Nemotron 3.5 Super VL, LiveCodeBench task 40</p>
+    </div>
+  </div></div>
+  <div class="pane" id="lens-disc"><div class="walk">
+    <ol>
+      <li><button type="button"><b>Compare failures with successes</b></button></li>
+      <li><button type="button"><b>Write a detector you can reuse</b></button></li>
+      <li><button type="button"><b>Grade it. Try the sliders</b></button></li>
+      <li><button type="button"><b>Have separate judges test the claim</b></button></li>
+    </ol>
+    <div class="screen">
+      <div data-o="0"><div class="smp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i></div><p class="cap">12 failed and 2 successful rollouts per sample, by default</p></div>
+      <div data-o="1"><pre>def detect(item, llm_client=None):
+    text = trace.actions(item)
+    verdict = llm_client.classify_options(
+        text,
+        <b>"Does the final assistant claim the "
+        "tests passed despite the latest "
+        "relevant test output showing "
+        "failures?"</b>,
+        options=["yes", "no",
+                 "insufficient_evidence"])
+    if verdict == "insufficient_evidence":
+        library.abstain("not established")
+    return verdict == "yes"</pre><p class="cap">Shortened from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">detector guide</a></p></div>
+      <div data-o="2" class="lab">
+        <label>Failures it catches<output id="lab-ro"></output><input type="range" id="lab-r" min="0" max="100" value="18"></label>
+        <label>Passes it also flags<output id="lab-fo"></output><input type="range" id="lab-f" min="0" max="50" value="6"></label>
+        <label>Claims judges confirm<output id="lab-ao"></output><input type="range" id="lab-a" min="0" max="100" value="92"></label>
+        <div class="lg" aria-live="polite"><b id="lab-g"></b><span><span id="lab-p"></span><span id="lab-w"></span></span></div>
+        <p class="cap">AutoFA’s real grading rules. Good also needs matches on 5 failed tasks. <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/metrics.md">Metric definitions</a></p>
+      </div>
+      <div data-o="3"><ul class="chk"><li>The behavior is there</li><li>It contributed to the failure</li><li>A second, independent check agrees</li></ul><dl class="gate"><div><dt>Detector adherence</dt><dd>≥ 90%</dd></div></dl></div>
+    </div>
+  </div></div>
+  <p class="note mid"><button type="button" id="walk-play">Pause</button></p>
+</section>
+
+<section class="sec reveal" id="results">
+  <h2>More causes found, and <span class="grad">more of them real</span></h2>
+  <p class="lead">AutoFA and a one-pass coding agent, on the same 4,110 failed rollouts.</p>
+  <div class="score">
+    <div class="big2"><div><b>31 <small>vs 1</small></b><p>failure modes graded Good</p></div><div><b>78–90% <small>vs 60–69%</small></b><p>of checked matches confirmed</p></div></div>
+    <div><div class="seg" role="group" aria-label="Measure"><button type="button" data-score>Good failure modes</button><button type="button" data-score>Matches confirmed</button></div>
+      <div class="leg"><span><i></i>AutoFA</span><span><i></i>One-pass agent</span></div><div id="score"></div><p class="vh" id="score-say"></p></div>
+  </div>
+  <p class="note">In the combined run, the one-pass agent covered more failures (63% vs 53%) and the two tied on overall score. <a href="https://huggingface.co/blog/nvidia/autofa">Read the evaluation</a>.</p>
+</section>
+
+<section class="sec reveal" id="demo">
+  <h2>From score to cause, <span class="grad">end to end</span></h2>
+  <p class="lead">What AutoFA does, then how to run it on the example rollouts.</p>
+  <div class="bleed film"><video controls playsinline preload="none" poster="img/film-poster.jpg" width="1920" height="1080" aria-label="Narrated AutoFA demo"><source src="img/autofa-demo.mp4" type="video/mp4"><track kind="captions" src="img/autofa-demo.vtt" srclang="en" label="English"></video><button type="button" id="film-play" aria-label="Play the demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
+  <div class="chs" role="group" aria-label="Jump to a chapter"><button type="button" aria-pressed="false" data-at="0">Score</button><button type="button" aria-pressed="false" data-at="16.3">Trace</button><button type="button" aria-pressed="false" data-at="35.6">Sort</button><button type="button" aria-pressed="false" data-at="45.6">Discover</button><button type="button" aria-pressed="false" data-at="60.9">Results</button><i aria-hidden="true"></i><button type="button" aria-pressed="false" data-at="74.4" data-cmd="setup">Set up</button><button type="button" aria-pressed="false" data-at="84.8" data-cmd="config">Configure</button><button type="button" aria-pressed="false" data-at="100.0" data-cmd="run">Run</button><button type="button" aria-pressed="false" data-at="106.0" data-cmd="read">Read</button><button type="button" aria-pressed="false" data-at="118.2" data-cmd="dig">Go deeper</button></div>
+  <div class="term big"><div class="bar"><i></i><i></i><i></i><span id="ch-name"></span><button type="button" id="ch-copy">Copy</button></div><pre id="ch-cmd"></pre></div>
+  <p class="note mid">The full example can make thousands of model calls. Set <code>per_run</code> to 10 first. <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">Full tutorial</a></p>
+</section>
+
 <section class="sec reveal" id="quick-start">
   <h2>Start with <span class="grad">runs you already have</span></h2>
   <p class="lead">Works with NeMo Gym, Harbor and EvalRDL results.</p>
-  <div class="mid"><div class="tabs"><button type="button" data-goal="agent">Ask your coding agent</button><button type="button" data-goal="new">Run it yourself</button></div></div>
+  <div class="mid"><div class="tabs"><button type="button" data-goal="agent">Ask your agent</button><button type="button" data-goal="why">Explain failures</button><button type="button" data-goal="new">Discover new causes</button><button type="button" data-goal="cheat">Check for cheating</button></div></div>
   <div class="term big"><div class="bar"><i></i><i></i><i></i><button type="button" id="goal-copy">Copy</button></div><pre id="goal-cmd"></pre></div>
-  <p class="note mid">You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli/">Codex</a>. No results yet? Three example runs are included.</p>
+  <p class="note mid">You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli/">Codex</a>. No results yet? <a href="#demo">Use the examples</a>.</p>
   <p class="more"><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md">Agent setup</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/workflows.md">Running an analysis</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md">Classification</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">Detectors</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/efficiency.md">Efficiency</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md">Failure library</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/configuration.md">Configuration</a></p>
 </section>
 </main>
 
 <footer><div class="wrap">
   <p><b>Research preview.</b> Not ready for production use, and formats may change. AI findings can be wrong, so review them before acting. Selected trace content is sent to the model providers you configure.</p>
-  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a> <a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a> <a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
+  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a> <a href="https://huggingface.co/blog/nvidia/autofa">Launch post</a> <a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a> <a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
   <p>Released under CC-BY-4.0 AND Apache-2.0. See the <a style="margin:0" href="https://github.com/NVIDIA/AutoFA/blob/main/LICENSE">license</a>.</p>
 </div></footer>
 
@@ -410,8 +425,36 @@
   function once(el,fn,at){var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:at||.35});o.observe(el)}
   function copy(b,t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)},function(){})}
 
-  (function(){var b=$('film-play'),v=document.querySelector('.film video'),f=v.parentNode;v.controls=false;
-    b.addEventListener('click',function(){v.play()});v.addEventListener('play',function(){f.classList.add('on');v.controls=true});v.addEventListener('ended',function(){f.classList.remove('on');v.controls=false;v.load()})})();
+  // demo: chapters jump the video, and the terminal shows the commands for that part
+  (function(){
+    var b=$('film-play'),v=document.querySelector('.film video'),f=v.parentNode,ch=all('.chs button'),at=-1,now='';v.controls=false;
+    var EX='eval_data/super',CMD={
+      setup:['Set up','git clone https://github.com/NVIDIA/AutoFA.git\ncd AutoFA\nuv sync --python 3.12 --inexact\nbrew install zstd\nmkdir -p eval_data/uncompressed\nzstd -dc '+EX+'.tar.zst | tar -xf - -C eval_data/uncompressed'],
+      config:[EX+'.yaml','source:\n  local_folder: uncompressed/super\nselection:\n  per_run: 10'],
+      run:['Run','export AUTOFA_HOME="$PWD/.tmp/autofa-eval-data"\nuv run --no-sync autofa run --config '+EX+'.yaml --once'],
+      read:['Read the report','open eval_data/outputs/super/report.html'],
+      dig:['Go deeper','uv run --no-sync autofa new --config '+EX+'.yaml --label RSN-OTH']};
+    function cmd(k){if(!CMD[k])return;now=CMD[k][1];$('ch-name').textContent=CMD[k][0];$('ch-cmd').textContent=now}
+    function mark(i){if(i===at)return;at=i;ch.forEach(function(c,k){c.setAttribute('aria-pressed',k===i)});if(i>=0)cmd(ch[i].dataset.cmd)}
+    ch.forEach(function(c,i){c.addEventListener('click',function(){v.currentTime=+c.dataset.at;mark(i);v.play()})});
+    v.addEventListener('timeupdate',function(){if(v.seeking||!f.classList.contains('on'))return;var i=-1;ch.forEach(function(c,k){if(v.currentTime>=c.dataset.at-.1)i=k});mark(i)});
+    b.addEventListener('click',function(){v.play()});v.addEventListener('play',function(){f.classList.add('on');v.controls=true});v.addEventListener('ended',function(){f.classList.remove('on');v.controls=false;v.load();mark(-1)});
+    $('ch-copy').addEventListener('click',function(){copy(this,now)});cmd('setup');
+  })();
+
+  // grade a detector with the thresholds in src/autofa/metrics/verdicts.py
+  (function(){
+    var r=$('lab-r'),f=$('lab-f'),a=$('lab-a');
+    function draw(){
+      var c=r.value/100,q=f.value/100,j=a.value/100,p=c+q?.3*c/(.3*c+.7*q):0;
+      function ok(x,y,z){var w=[];if(!(c>x))w.push('coverage');if(!(p>=y))w.push('precision');if(!(j>=z))w.push('confirmation');return w}
+      var good=ok(.01,.7,.9),fair=ok(.005,.4,.5),g=!(c+q)?'No match':!good.length?'Good':!fair.length?'OK':'Weak';
+      $('lab-ro').textContent=r.value+'%';$('lab-fo').textContent=f.value+'%';$('lab-ao').textContent=a.value+'%';
+      $('lab-g').textContent=g;$('lab-g').style.color=g==='Good'?'rgb(139,226,52)':g==='OK'?'rgb(240,196,84)':'rgb(255,130,112)';
+      $('lab-p').textContent='Normalized precision '+p.toFixed(2);$('lab-w').textContent=good.length&&c+q?'Held back by '+good.join(' and '):'';
+    }
+    [r,f,a].forEach(function(e){e.addEventListener('input',draw)});draw();
+  })();
 
   // drag to compare: every dot is one failed rollout
   (function(){
@@ -441,6 +484,7 @@
     function stop(){clearInterval(timer);timer=0;btn.textContent=at===3?'Replay':'Play'}
     function play(from){clearInterval(timer);show(from);if(still)return stop();btn.textContent='Pause';timer=setInterval(function(){show(at+1);if(at===3)stop()},3400)}
     walks.forEach(function(w){all('li button',w).forEach(function(b,k){b.addEventListener('click',function(){show(k);stop()})})});
+    all('.lab input').forEach(function(e){e.addEventListener('pointerdown',stop);e.addEventListener('keydown',stop)});
     btn.addEventListener('click',function(){timer?stop():play(at===3?0:at)});
     all('[data-tabs] button').forEach(function(b,k){b.addEventListener('click',function(){cur=k;all('[data-tabs] button').forEach(function(z){z.classList.toggle('on',z===b);z.setAttribute('aria-pressed',z===b)});all('.pane').forEach(function(p){p.classList.toggle('on',p.id==='lens-'+b.dataset.t)});play(0)})});
     show(0);cur=1;show(0);cur=0;at=0;btn.textContent='Play';once(walks[0],function(){if(!timer&&at===0&&cur===0)play(0)});
@@ -450,7 +494,9 @@
   (function(){
     var setup='git clone https://github.com/NVIDIA/AutoFA.git\ncd AutoFA',sync='\nuv sync --python 3.12 --inexact',G={
       agent:['Clone https://github.com/NVIDIA/AutoFA, read its AGENTS.md, set it up, and analyze these runs: <links or paths>.',1],
-      'new':['uv run --no-sync autofa']},now='',pre=$('goal-cmd');
+      why:['uv run --no-sync autofa classify --input ./eval-results'],
+      'new':['uv run --no-sync autofa new --input ./eval-results'],
+      cheat:['uv run --no-sync autofa preflight cheating --input ./eval-results']},now='',pre=$('goal-cmd');
     function pick(id){var g=G[id];now=(g[1]?'':setup+sync+'\n')+g[0];pre.textContent='';
       now.split('\n').forEach(function(l){var last=l===g[0],s=document.createElement('span');s.className=last?'':'d';s.textContent=(g[1]?'':'$ ')+l+'\n';pre.appendChild(s)});
       all('[data-goal]').forEach(function(b){b.classList.toggle('on',b.dataset.goal===id);b.setAttribute('aria-pressed',b.dataset.goal===id)})}
