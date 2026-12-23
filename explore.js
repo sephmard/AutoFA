@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Interactive sections below the hero: live dashboard and results.
-// Figures come from the AutoFA launch post (https://huggingface.co/blog/nvidia/autofa) and the published example reports.
+// Interactive section below the hero: the live dashboard.
+// It shows AutoFA's published example reports.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function press(list, on) { list.forEach(function (b, i) { b.setAttribute('aria-pressed', i === on); }); }
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -115,27 +114,5 @@
     var big = $('dash-big'); big.hidden = !box.requestFullscreen;
     big.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen(); });
     document.addEventListener('fullscreenchange', function () { big.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
-  }
-
-  // ---- results ----------------------------------------------------------------
-  var SCORE = [
-    { max: 13, unit: '', rows: [['BabyVision', 13, 0], ['ChartMuseum', 7, 0], ['CharXiv', 6, 0], ['ChartQA Pro', 5, 1], ['All four, one combined run', 7, 0]], say: 'Number of discovered failure modes that AutoFA’s metrics grade Good.' },
-    { max: 100, unit: '%', rows: [['BabyVision', 88, 60], ['ChartMuseum', 90, 60], ['CharXiv', 89, 67], ['ChartQA Pro', 78, 69], ['All four, one combined run', 88, 75]], say: 'An LLM judge read a sample of the rollouts each detector flagged and checked whether the claimed behavior was there.' }
-  ];
-  var chart = $('score'), sb = [].slice.call(document.querySelectorAll('[data-score]'));
-  function score(i) {
-    var s = SCORE[i]; press(sb, i); $('score-say').textContent = s.say;
-    s.rows.forEach(function (r, k) {
-      var row = chart.children[k]; row.querySelector('.who').textContent = r[0];
-      [r[1], r[2]].forEach(function (v, j) { var line = row.querySelectorAll('.ln')[j]; line.querySelector('i').style.width = 'calc((100% - 58px) * ' + v / s.max + ')'; line.querySelector('b').textContent = v + s.unit; });
-    });
-  }
-  if (chart) {
-    SCORE[0].rows.forEach(function () {
-      var r = el('div', 'sr'); r.appendChild(el('span', 'who')); var g = el('div');
-      ['AutoFA', 'Baseline'].forEach(function (n) { var l = el('div', 'ln'); l.appendChild(el('span', 'vh', n)); l.appendChild(el('i')); l.appendChild(el('b')); g.appendChild(l); }); r.appendChild(g); chart.appendChild(r);
-    });
-    sb.forEach(function (b, i) { b.addEventListener('click', function () { score(i); }); });
-    var so = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { so.disconnect(); score(0); } }, { threshold: .2 }); so.observe(chart);
   }
 })();
