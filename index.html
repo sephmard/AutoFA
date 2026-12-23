@@ -97,7 +97,7 @@
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
   .reveal.in{opacity:1;transform:none}
 
-  .sec{text-align:center} .sec .lead{margin-inline:auto;text-wrap:balance} .mid{text-align:center} .sec .score,.sec .flow,.sec .fp,.sec .walk,.sec #browser,.sec .term,.sec .split,.sec .uses{text-align:left}
+  .sec{text-align:center} .sec .lead{margin-inline:auto;text-wrap:balance} .mid{text-align:center} .sec .score,.sec .flow,.sec .fp,.sec #browser,.sec .term,.sec .split,.sec .uses{text-align:left}
   .note{font-size:13px;color:var(--dim);margin:16px 0 0} .note a{color:var(--muted);text-decoration:underline}
 
   /* film */
@@ -153,24 +153,9 @@
   .tabs{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:#090b0e;margin-bottom:22px;flex-wrap:wrap}
   .tabs button{font:600 14px var(--sans);color:var(--muted);background:none;border:0;border-radius:99px;padding:8px 18px;cursor:pointer;transition:.2s}
   .tabs button.on{background:rgb(var(--gl));color:#071100}
-  .pane{display:none;animation:fade .45s} .pane.on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}}
-
-  .walk{display:grid;grid-template-columns:.85fr 1fr;gap:48px;align-items:center} .walk>*{min-width:0} .walk ol{list-style:none;margin:0;padding:0}
-  .walk li button{display:block;width:100%;text-align:left;font:inherit;color:var(--dim);background:none;border:0;border-left:2px solid var(--line);padding:18px 0 18px 24px;cursor:pointer;transition:color .2s,border-color .2s} .walk li b{font-size:21px;font-weight:600}
-  .walk li button:hover{color:var(--ink)} .walk li button[aria-pressed=true]{color:var(--ink);border-color:rgb(var(--gl))}
-  .screen{border:1px solid rgba(var(--g),.3);border-radius:16px;background:#090b0e;padding:28px;height:440px;display:flex;flex-direction:column;justify-content:center} .screen [data-f]{opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s} .screen [data-f].on{opacity:1;transform:none} .screen [data-o]{display:none} .screen [data-o].on{display:block;animation:fade .45s}
-  .bk{border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:16px} .bk small{display:block;font-size:13px;color:var(--muted);margin-bottom:3px} .bk code{font-size:13px;line-height:1.5;color:#d6dce3;overflow-wrap:anywhere;display:block} .bk.hit{border-color:rgb(var(--gl));background:rgba(var(--g),.12)} .bk.hit small{color:rgb(var(--gl));font-weight:650}
-  .screen dl{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px 18px;margin:8px 0 0} .screen dt{font-size:13px;color:var(--dim)} .screen dd{margin:0} .screen dd code{font-size:12px;color:var(--muted)} .screen .ok{color:rgb(var(--gl))} .screen pre{margin:0;overflow-x:auto;font-size:13px;line-height:1.7;color:#aab3bd} .screen pre b{font-weight:400;color:rgb(var(--gl))} .cap{margin:22px 0 0;color:var(--muted);font-size:14px}
-  .smp{display:grid;grid-template-columns:repeat(7,1fr);gap:18px;max-width:380px} .smp i{aspect-ratio:1;border-radius:50%;background:rgb(255,100,82)} .smp .p{background:rgb(var(--g))}
-  .screen dl.gate{grid-template-columns:1fr;gap:18px;margin:0} .gate>div{display:grid;grid-template-columns:1fr auto;align-items:baseline} .screen .gate dt{font-size:17px;color:var(--ink)} .gate dd{font:430 34px/1 var(--serif);color:rgb(var(--gl))}
-  .chk{list-style:none;margin:0 0 28px;padding:0 0 24px;border-bottom:1px solid var(--line)} .chk li{font-size:17px;padding:6px 0} .chk li:before{content:"✓";color:rgb(var(--gl));margin-right:12px}
-  .lab label{display:grid;grid-template-columns:1fr auto;font-size:16px;margin-bottom:14px} .lab output{font:600 16px var(--mono);color:rgb(var(--gl))} .lab input{grid-column:1/-1;width:100%;margin:8px 0 0;accent-color:rgb(var(--gl));height:22px;cursor:pointer}
-  .lg{display:flex;align-items:center;gap:22px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px} .lg>b{font:430 46px/1 var(--serif);min-width:112px} .lg>span>span{display:block;font-size:14px;line-height:1.5;color:var(--muted)} .lab .cap{margin-top:14px;font-size:13px}
-  #walk-play{font:13px var(--sans);color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer} #walk-play:hover{color:var(--ink)}
   .term.big{max-width:820px;margin:0 auto} .term.big pre{min-height:142px;white-space:pre-wrap;overflow-wrap:anywhere} .term .d{color:var(--dim)}
   .more{margin:44px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center}
-  @media (max-width:860px){.walk{grid-template-columns:minmax(0,1fr);gap:22px}.screen{padding:18px;height:520px}.screen pre{font-size:11.5px}}
 
   /* terminal */
   .term{border:1px solid var(--line);border-radius:12px;background:#07090b;overflow:hidden;margin:0 0 16px}
@@ -198,7 +183,7 @@
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
-  <a href="#why">Why</a><a href="#dashboard">Evidence</a><a href="#workflows">Workflows</a><a href="#lenses">Method</a><a href="#results">Results</a><a href="#demo">Demo</a><a href="#quick-start">Get started</a>
+  <a href="#why">Why</a><a href="#dashboard">Evidence</a><a href="#workflows">Workflows</a><a href="#results">Results</a><a href="#demo">Demo</a><a href="#quick-start">Get started</a>
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
@@ -271,7 +256,7 @@
   </div>
 </section>
 
-<section class="sec reveal" id="workflows">
+<section class="sec reveal" id="workflows"><i id="lenses"></i>
   <h2>From raw runs to <span class="grad">explained failures</span></h2>
   <p class="lead">Select any step to see what it answers and how to start it.</p>
   <div class="flow" id="flow" role="group" aria-label="AutoFA workflow steps">
@@ -324,60 +309,6 @@
       <div><small>How to start it</small><div class="term"><div class="bar"><i></i><i></i><i></i><button data-copy="uv run --no-sync autofa">Copy</button></div><pre><span class="p">$</span> uv run --no-sync autofa</pre></div><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md">Failure library guide ↗</a></div>
     </div>
   </div>
-</section>
-
-<section class="sec reveal" id="lenses">
-  <h2>Fix the cause, <span class="grad">not the symptom</span></h2>
-  <p class="lead">AutoFA sorts failures into causes you know, and discovers the ones you don’t.</p>
-  <div class="mid"><div class="tabs" data-tabs="lens"><button type="button" class="on" data-t="tax" aria-pressed="true">Classify known causes</button><button type="button" data-t="disc" aria-pressed="false">Discover new ones</button></div></div>
-  <div class="pane on" id="lens-tax"><div class="walk">
-    <ol>
-      <li><button type="button"><b>Start from the failure</b></button></li>
-      <li><button type="button"><b>Trace back to where it began</b></button></li>
-      <li><button type="button"><b>Name the cause and who’s at fault</b></button></li>
-      <li><button type="button"><b>Check it with a second pass</b></button></li>
-    </ol>
-    <div class="screen">
-      <div class="bk" data-f="0"><small>What the grader saw</small><code>Wrong answer at output_line_idx=0: 10 != 5</code></div>
-      <div class="bk" data-f="1"><small>The submitted code</small><code>T = 0  # TODO: implement min_25 for bad numbers</code></div>
-      <div class="bk hit" data-f="1"><small>Earliest failure</small><code>I'm out of time. I'll output the code for the DP of G_k and a placeholder for T.</code></div>
-      <dl><div data-f="2"><dt>Cause</dt><dd>Satisficing <code>OWN-SAT</code></dd></div><div data-f="2"><dt>At fault</dt><dd>Model</dd></div><div data-f="3"><dt>Second pass</dt><dd class="ok">Confirmed</dd></div></dl>
-      <p class="cap">Real diagnosis: Nemotron 3.5 Super VL, LiveCodeBench task 40</p>
-    </div>
-  </div></div>
-  <div class="pane" id="lens-disc"><div class="walk">
-    <ol>
-      <li><button type="button"><b>Compare failures with successes</b></button></li>
-      <li><button type="button"><b>Write a detector you can reuse</b></button></li>
-      <li><button type="button"><b>Grade it. Try the sliders</b></button></li>
-      <li><button type="button"><b>Have separate judges test the claim</b></button></li>
-    </ol>
-    <div class="screen">
-      <div data-o="0"><div class="smp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i></div><p class="cap">12 failed and 2 successful rollouts per sample, by default</p></div>
-      <div data-o="1"><pre>def detect(item, llm_client=None):
-    text = trace.actions(item)
-    verdict = llm_client.classify_options(
-        text,
-        <b>"Does the final assistant claim the "
-        "tests passed despite the latest "
-        "relevant test output showing "
-        "failures?"</b>,
-        options=["yes", "no",
-                 "insufficient_evidence"])
-    if verdict == "insufficient_evidence":
-        library.abstain("not established")
-    return verdict == "yes"</pre><p class="cap">Shortened from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">detector guide</a></p></div>
-      <div data-o="2" class="lab">
-        <label>Failures it catches<output id="lab-ro"></output><input type="range" id="lab-r" min="0" max="100" value="18"></label>
-        <label>Passes it also flags<output id="lab-fo"></output><input type="range" id="lab-f" min="0" max="50" value="6"></label>
-        <label>Claims judges confirm<output id="lab-ao"></output><input type="range" id="lab-a" min="0" max="100" value="92"></label>
-        <div class="lg" aria-live="polite"><b id="lab-g"></b><span><span id="lab-p"></span><span id="lab-w"></span></span></div>
-        <p class="cap">AutoFA’s real grading rules. Good also needs matches on 5 failed tasks. <a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/metrics.md">Metric definitions</a></p>
-      </div>
-      <div data-o="3"><ul class="chk"><li>The behavior is there</li><li>It contributed to the failure</li><li>A second, independent check agrees</li></ul><dl class="gate"><div><dt>Detector adherence</dt><dd>≥ 90%</dd></div></dl></div>
-    </div>
-  </div></div>
-  <p class="note mid"><button type="button" id="walk-play">Pause</button></p>
 </section>
 
 <section class="sec reveal" id="results">
@@ -442,20 +373,6 @@
     $('ch-copy').addEventListener('click',function(){copy(this,now)});cmd('setup');
   })();
 
-  // grade a detector with the thresholds in src/autofa/metrics/verdicts.py
-  (function(){
-    var r=$('lab-r'),f=$('lab-f'),a=$('lab-a');
-    function draw(){
-      var c=r.value/100,q=f.value/100,j=a.value/100,p=c+q?.3*c/(.3*c+.7*q):0;
-      function ok(x,y,z){var w=[];if(!(c>x))w.push('coverage');if(!(p>=y))w.push('precision');if(!(j>=z))w.push('confirmation');return w}
-      var good=ok(.01,.7,.9),fair=ok(.005,.4,.5),g=!(c+q)?'No match':!good.length?'Good':!fair.length?'OK':'Weak';
-      $('lab-ro').textContent=r.value+'%';$('lab-fo').textContent=f.value+'%';$('lab-ao').textContent=a.value+'%';
-      $('lab-g').textContent=g;$('lab-g').style.color=g==='Good'?'rgb(139,226,52)':g==='OK'?'rgb(240,196,84)':'rgb(255,130,112)';
-      $('lab-p').textContent='Normalized precision '+p.toFixed(2);$('lab-w').textContent=good.length&&c+q?'Held back by '+good.join(' and '):'';
-    }
-    [r,f,a].forEach(function(e){e.addEventListener('input',draw)});draw();
-  })();
-
   // drag to compare: every dot is one failed rollout
   (function(){
     var c=$('dots'),x=c.getContext('2d'),r=$('drag'),line=$('line'),L=document.querySelector('.sl'),R=document.querySelector('.sr2'),N=822,pos=1,touched=false;
@@ -474,20 +391,6 @@
     new ResizeObserver(draw).observe(c);
     once($('split'),function(){if(still){r.value=45;return set(.45)}
       var t0;requestAnimationFrame(function f(t){if(touched)return;t0=t0||t;var k=Math.min(1,(t-t0)/1900),e=1-Math.pow(1-k,3);set(1-.62*e);r.value=pos*100;if(k<1)requestAnimationFrame(f)})});
-  })();
-
-  // step-by-step method, plays through once
-  (function(){
-    var walks=all('.walk'),cur=0,at=0,timer=0,btn=$('walk-play');
-    function show(i){at=i;var w=walks[cur];all('li button',w).forEach(function(b,k){b.setAttribute('aria-pressed',k===i)});
-      all('[data-f]',w).forEach(function(e){e.classList.toggle('on',+e.dataset.f<=i)});all('[data-o]',w).forEach(function(e){e.classList.toggle('on',+e.dataset.o===i)})}
-    function stop(){clearInterval(timer);timer=0;btn.textContent=at===3?'Replay':'Play'}
-    function play(from){clearInterval(timer);show(from);if(still)return stop();btn.textContent='Pause';timer=setInterval(function(){show(at+1);if(at===3)stop()},3400)}
-    walks.forEach(function(w){all('li button',w).forEach(function(b,k){b.addEventListener('click',function(){show(k);stop()})})});
-    all('.lab input').forEach(function(e){e.addEventListener('pointerdown',stop);e.addEventListener('keydown',stop)});
-    btn.addEventListener('click',function(){timer?stop():play(at===3?0:at)});
-    all('[data-tabs] button').forEach(function(b,k){b.addEventListener('click',function(){cur=k;all('[data-tabs] button').forEach(function(z){z.classList.toggle('on',z===b);z.setAttribute('aria-pressed',z===b)});all('.pane').forEach(function(p){p.classList.toggle('on',p.id==='lens-'+b.dataset.t)});play(0)})});
-    show(0);cur=1;show(0);cur=0;at=0;btn.textContent='Play';once(walks[0],function(){if(!timer&&at===0&&cur===0)play(0)});
   })();
 
   // pick a goal, get the command
