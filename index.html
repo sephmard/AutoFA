@@ -329,7 +329,7 @@
 <section class="sec reveal" id="demo">
   <h2>From score to cause, <span class="grad">end to end</span></h2>
   <div class="bleed film"><video controls playsinline preload="none" poster="img/film-poster.jpg" width="1920" height="1080" aria-label="Narrated AutoFA demo"><source src="img/autofa-demo.mp4" type="video/mp4"><track kind="captions" src="img/autofa-demo.vtt" srclang="en" label="English"></video><button type="button" id="film-play" aria-label="Play the demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
-  <div class="chs" role="group" aria-label="Jump to a chapter"><button type="button" aria-pressed="false" data-at="0">Score</button><button type="button" aria-pressed="false" data-at="16.3">Trace</button><button type="button" aria-pressed="false" data-at="35.6">Sort</button><button type="button" aria-pressed="false" data-at="45.6">Discover</button><button type="button" aria-pressed="false" data-at="60.9">Results</button><i aria-hidden="true"></i><button type="button" aria-pressed="false" data-at="74.4" data-cmd="setup">Set up</button><button type="button" aria-pressed="false" data-at="84.8" data-cmd="config">Configure</button><button type="button" aria-pressed="false" data-at="100.0" data-cmd="run">Run</button><button type="button" aria-pressed="false" data-at="106.0" data-cmd="read">Read</button><button type="button" aria-pressed="false" data-at="118.2" data-cmd="dig">Go deeper</button></div>
+  <div class="chs" role="group" aria-label="Jump to a chapter"><button type="button" aria-pressed="false" data-at="0.0">Score</button><button type="button" aria-pressed="false" data-at="11.6">Traces</button><button type="button" aria-pressed="false" data-at="32.1">Root cause</button><button type="button" aria-pressed="false" data-at="58.8">Classify</button><button type="button" aria-pressed="false" data-at="75.0">Discover</button><button type="button" aria-pressed="false" data-at="98.9">Results</button><i aria-hidden="true"></i><button type="button" aria-pressed="false" data-at="111.9" data-cmd="agent">Your agent</button><button type="button" aria-pressed="false" data-at="125.1" data-cmd="cli">Command line</button><button type="button" aria-pressed="false" data-at="130.3" data-cmd="read">Report</button><button type="button" aria-pressed="false" data-at="140.5">Next checkpoint</button></div>
   <div class="term big"><div class="bar"><i></i><i></i><i></i><span id="ch-name"></span><button type="button" id="ch-copy">Copy</button></div><pre id="ch-cmd"></pre></div>
 </section>
 
@@ -350,7 +350,7 @@
     <li><b>Evidence.</b> AutoFA’s published example report, laid out to fit this page. Full traces aren’t hosted here.</li>
     <li><b>Workflows.</b> The classification counts come from the first example report. The other pictures are illustrations.</li>
     <li><b>Results.</b> AutoFA and a one-pass coding agent, on the same 4,110 failed rollouts. In the combined run, the one-pass agent covered more failures (63% vs 53%) and the two tied on overall score. <a href="https://huggingface.co/blog/nvidia/autofa">Read the evaluation</a>.</li>
-    <li><b>Demo.</b> Narrated by an AI voice. Commands are from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">full tutorial</a>.</li>
+    <li><b>Demo.</b> The voice and music are AI-generated. Commands are from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">full tutorial</a>.</li>
   </ul></details>
   <p>Released under CC-BY-4.0 AND Apache-2.0. See the <a style="margin:0" href="https://github.com/NVIDIA/AutoFA/blob/main/LICENSE">license</a>.</p>
 </div></footer>
@@ -369,11 +369,8 @@
     var b=$('film-play'),v=document.querySelector('.film video'),f=v.parentNode,ch=all('.chs button'),at=-1,now='';v.controls=false;
     var EX='eval_data/super',CMD={
       agent:['Claude Code or Codex','Read AGENTS.md, set up AutoFA, and analyze these runs: <links or paths>.'],
-      setup:['Set up','git clone https://github.com/NVIDIA/AutoFA.git\ncd AutoFA\nuv sync --python 3.12 --inexact\nbrew install zstd\nmkdir -p eval_data/uncompressed\nzstd -dc '+EX+'.tar.zst | tar -xf - -C eval_data/uncompressed'],
-      config:[EX+'.yaml','source:\n  local_folder: uncompressed/super\nselection:\n  per_run: 10   # start small: the full example can make thousands of model calls'],
-      run:['Run','export AUTOFA_HOME="$PWD/.tmp/autofa-eval-data"\nuv run --no-sync autofa run --config '+EX+'.yaml --once'],
-      read:['Read the report','open eval_data/outputs/super/report.html'],
-      dig:['Go deeper','uv run --no-sync autofa new --config '+EX+'.yaml --label RSN-OTH']};
+      cli:['Starts with ten failures','git clone https://github.com/NVIDIA/AutoFA.git\ncd AutoFA\nuv sync --python 3.12 --inexact\nbrew install zstd\nmkdir -p eval_data/uncompressed\nzstd -dc '+EX+'.tar.zst | tar -xf - -C eval_data/uncompressed\nexport AUTOFA_HOME="$PWD/.tmp/autofa-eval-data"\nperl -pi -e "s/per_run: 1362/per_run: 10/" '+EX+'.yaml\nuv run --no-sync autofa run --config '+EX+'.yaml --once'],
+      read:['Read the report','open eval_data/outputs/super/report.html']};
     function cmd(k){if(!CMD[k])return;now=CMD[k][1];$('ch-name').textContent=CMD[k][0];$('ch-cmd').textContent=now}
     function mark(i){if(i===at)return;at=i;ch.forEach(function(c,k){c.setAttribute('aria-pressed',k===i)});if(i>=0)cmd(ch[i].dataset.cmd)}
     ch.forEach(function(c,i){c.addEventListener('click',function(){v.currentTime=+c.dataset.at;mark(i);v.play()})});

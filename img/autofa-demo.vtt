@@ -1,85 +1,115 @@
 WEBVTT
 
-00:00:00.500 --> 00:00:04.122
-This model passed 88.5% of its rollouts.
+00:00:00.500 --> 00:00:05.575
+An evaluation run on LiveCodeBench comes back at 88.5%.
 
-00:00:04.400 --> 00:00:08.591
-157 failed. The score can’t tell you why.
+00:00:05.595 --> 00:00:08.857
+157 rollouts failed.
 
-00:00:09.100 --> 00:00:14.021
-The logs show what broke. A wrong answer. A timeout. They don’t show the reason.
+00:00:08.877 --> 00:00:11.015
+So, what do you fix?
 
-00:00:16.700 --> 00:00:20.836
-AutoFA traces a failure back. The grader saw a wrong answer.
+00:00:11.577 --> 00:00:15.636
+The answer is in the traces. But it’s buried.
 
-00:00:20.856 --> 00:00:23.817
-The code had a to-do where the real work should be.
+00:00:15.656 --> 00:00:20.091
+So you read a few, or build a skill that has your coding agent read them.
 
-00:00:23.837 --> 00:00:26.694
-And before that, the model wrote: “I’m out of time.”
+00:00:20.111 --> 00:00:22.098
+You come away with a theory.
 
-00:00:26.714 --> 00:00:28.294
-That’s where it went wrong.
+00:00:22.118 --> 00:00:27.596
+What you don’t know is how many failures it covers, or whether the evidence holds up.
 
-00:00:29.614 --> 00:00:33.248
-The error was a wrong answer. The cause was a shortcut.
+00:00:27.616 --> 00:00:32.101
+AutoFA works through every failed rollout, and shows you the evidence.
 
-00:00:36.014 --> 00:00:40.083
-AutoFA does this for every failure, then sorts them by cause.
+00:00:32.121 --> 00:00:33.605
+Take one failure.
 
-00:00:40.714 --> 00:00:44.147
-Here, 26 trace to the grader, not the model.
+00:00:33.626 --> 00:00:36.003
+The grader reported a wrong answer.
 
-00:00:46.014 --> 00:00:51.166
-It also discovers causes nobody listed, by comparing failures with successes.
+00:00:36.023 --> 00:00:41.715
+AutoFA follows the trace back to the code, where a placeholder sits in place of the algorithm.
 
-00:00:51.186 --> 00:00:53.954
-Each one becomes a detector you can rerun.
+00:00:41.736 --> 00:00:46.323
+Then back again, to the moment the model decided it was out of time.
 
-00:00:55.986 --> 00:00:58.365
-Then separate judges test the claim.
+00:00:46.343 --> 00:00:48.977
+The wrong answer was the symptom.
 
-00:01:01.286 --> 00:01:08.898
-Across four benchmarks, 31 of its failure modes were graded Good. A coding agent working in one pass got one.
+00:00:48.998 --> 00:00:51.985
+Giving up early was the cause.
 
-00:01:09.448 --> 00:01:14.039
-Now let’s run it. The repo includes the same rollouts you just saw.
+00:00:52.005 --> 00:00:58.739
+That failure mode is called satisficing, and it gives you something to work on: when the model decides to stop.
 
-00:01:14.648 --> 00:01:17.759
-Clone AutoFA and install it with uv.
+00:00:58.760 --> 00:01:03.139
+Now classify all 157, and you can see where to work.
 
-00:01:19.848 --> 00:01:22.018
-Unpack the example rollouts.
+00:01:03.160 --> 00:01:05.108
+Most are model faults.
 
-00:01:25.048 --> 00:01:29.523
-The whole run is one short config. Point it at a folder of results.
+00:01:05.128 --> 00:01:10.130
+But 26 are grader faults, and no amount of training will fix those.
 
-00:01:29.573 --> 00:01:34.975
-Then choose the judges. Here, one agent finds the cause, and a second pass checks it.
+00:01:10.150 --> 00:01:14.950
+The benchmark needs fixing first, before its score guides anything else.
 
-00:01:35.025 --> 00:01:38.551
-Start small. Ten failures are enough for a first look.
+00:01:14.970 --> 00:01:17.875
+Some failures won’t fit a known failure mode.
 
-00:01:40.225 --> 00:01:41.515
-Then run it.
+00:01:17.895 --> 00:01:19.988
+That’s where discovery comes in.
 
-00:01:46.225 --> 00:01:50.150
-You get a report you can open offline, with every cause ranked.
+00:01:20.008 --> 00:01:24.617
+AutoFA compares failed rollouts with successful ones, finds what’s different,
 
-00:01:51.425 --> 00:01:54.045
-Open any failure to read the evidence.
+00:01:24.637 --> 00:01:29.317
+and writes a detector: code that flags that failure mode in any run.
 
-00:01:58.425 --> 00:02:06.519
-To dig into one cause, hand it to discovery. It adds successful rollouts as controls, and looks for the patterns inside.
+00:01:29.337 --> 00:01:31.320
+Every detector is scored.
 
-00:02:06.569 --> 00:02:10.460
-Or skip the commands, and ask your coding agent to do it all.
+00:01:31.340 --> 00:01:38.882
+It needs enough coverage to matter, the precision to tell failures from successes, and a judge to confirm the evidence.
 
-00:02:11.819 --> 00:02:15.853
-So you know what to fix. The data, the benchmark, or the reward.
+00:01:38.902 --> 00:01:44.827
+Across four benchmarks, AutoFA found 31 failure modes that met that bar.
 
-00:02:15.874 --> 00:02:19.018
-Then reuse the same detectors on your next run.
+00:01:44.847 --> 00:01:50.312
+A coding agent, given the same failures and a single pass, found one.
 
-00:02:19.038 --> 00:02:22.112
-AutoFA. Find out why your agents fail.
+00:01:51.862 --> 00:01:54.262
+You can keep the agent you already use.
+
+00:01:54.282 --> 00:01:58.500
+Give Claude Code or Codex the repo and your evaluation runs.
+
+00:01:58.520 --> 00:02:04.680
+The AutoFA driver skill handles setup, runs the analysis, and explains the findings.
+
+00:02:05.120 --> 00:02:07.957
+Or run it yourself, from the command line.
+
+00:02:10.320 --> 00:02:16.667
+Either way, you get a report: each failure mode, how often it happens, and the evidence behind it.
+
+00:02:16.687 --> 00:02:18.980
+Here’s the rollout we started with.
+
+00:02:20.487 --> 00:02:22.138
+Fix the cause.
+
+00:02:22.159 --> 00:02:27.372
+Then run the same detectors on your next checkpoint, and see if the failure mode is gone.
+
+00:02:28.222 --> 00:02:31.402
+A score tells you how often your model fails.
+
+00:02:31.422 --> 00:02:34.302
+AutoFA tells you why.
+
+00:02:34.322 --> 00:02:38.435
+It’s open source, from NVIDIA researchers, on GitHub.
