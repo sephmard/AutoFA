@@ -117,6 +117,8 @@
   .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:16px} .uses>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px 20px} .uses b{display:block;font:430 25px/1.2 var(--serif);color:rgb(var(--gl))} .uses p{margin:8px 0 0;font-size:16px} .uses em{font-style:normal;font-weight:600}
 
   /* workflow diagram */
+  .pubs{text-align:left;border-top:1px solid var(--line)} .pubs a{display:grid;grid-template-columns:230px minmax(0,1fr) 24px;gap:8px 28px;align-items:baseline;padding:28px 4px;border-bottom:1px solid var(--line);color:var(--ink);transition:border-color .2s} .pubs a:hover{text-decoration:none;border-color:rgba(var(--gl),.6)} .pubs a:hover b,.pubs a:hover i{color:rgb(var(--gl))}
+  .pubs span{font-size:14px;color:var(--muted)} .pubs time{display:block;color:var(--ink);margin-bottom:2px} .pubs b{font:430 27px/1.25 var(--serif);text-wrap:balance;transition:color .2s} .pubs i{font-style:normal;font-size:20px;color:var(--muted);transition:color .2s}
   .fn{font:inherit;text-align:left;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;cursor:pointer;width:100%;transition:border-color .2s,background .2s}
   .fn b{display:block;color:var(--ink);font-size:16px;line-height:1.3} .fn span{font-size:13.5px;line-height:1.4;display:block;margin-top:3px}
   .fn:hover{border-color:rgba(var(--gl),.5)} .fn[aria-pressed=true]{border-color:rgb(var(--gl));background:linear-gradient(rgba(var(--g),.16),rgba(var(--g),.16)),#090b0e} .fn[aria-pressed=true] span{color:#cbd6bd}
@@ -176,7 +178,7 @@
 
   footer{margin-top:90px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:14px;text-align:center}
   footer p:first-child{max-width:720px;margin:0 auto 22px} footer a{color:var(--muted);margin:0 8px;display:inline-block}
-  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.fr,.fd{grid-template-columns:minmax(0,1fr)}.fr{gap:0}.fd{padding:20px}.fl{width:1px;height:22px;margin:5px auto}.fl:before{right:-3px;top:auto;bottom:0;transform:rotate(135deg)}.fl:after{left:-2px;top:0;animation-name:down}.split{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.sf{height:200px}.sr2{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;gap:8px 10px}.sr2>div{padding-left:9px;gap:6px;grid-template-columns:42px 1fr}.sr2 span{font-size:13px}.sr2 b{font-size:20px}.sr2 .s b{font-size:18px}.sub{font-size:17px}}
+  @media (max-width:760px){.bg i{opacity:.08}.tabs{border-radius:18px}.fr,.fd{grid-template-columns:minmax(0,1fr)}.fr{gap:0}.fd{padding:20px}.fl{width:1px;height:22px;margin:5px auto}.fl:before{right:-3px;top:auto;bottom:0;transform:rotate(135deg)}.fl:after{left:-2px;top:0;animation-name:down}.split{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.sf{height:200px}.sr2{grid-column:1;grid-row:auto;grid-template-columns:1fr 1fr;gap:8px 10px}.sr2>div{padding-left:9px;gap:6px;grid-template-columns:42px 1fr}.sr2 span{font-size:13px}.sr2 b{font-size:20px}.sr2 .s b{font-size:18px}.pubs a{grid-template-columns:minmax(0,1fr) 20px;padding:22px 0}.pubs span{grid-column:1/3}.pubs b{font-size:23px}.sub{font-size:17px}}
   @media (max-width:999px){
     .hero{padding-top:28px;min-height:0} .hero .sub{max-width:520px} #stage{display:contents}
     #hero-copy{order:1} #hero-foot{order:2;padding:22px 16px 0} #gap{order:3;height:430px;margin:10px 8px;pointer-events:none} #diag{order:4} #tree{order:5}
@@ -191,7 +193,7 @@
 
 <nav><div class="wrap">
   <a class="brand" href="#top">NVIDIA Auto<b>FA</b></a>
-  <a href="#demo">Demo</a><a href="#workflows">How it works</a><a href="#dashboard">Evidence</a><a href="#quick-start">Get started</a>
+  <a href="#demo">Demo</a><a href="#workflows">How it works</a><a href="#dashboard">Evidence</a><a href="#quick-start">Get started</a><a href="#publications">Blog &amp; publications</a>
   <a class="gh" href="https://github.com/NVIDIA/AutoFA">GitHub ↗</a>
 </div></nav>
 
@@ -316,11 +318,19 @@
   <p class="note mid">Needs <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://code.claude.com/docs/en/quickstart">Claude Code</a> or <a href="https://developers.openai.com/codex/cli/">Codex</a>.</p>
   <p class="more"><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/agent-setup.md">Agent setup</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/workflows.md">Running an analysis</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/taxonomy-classification.md">Classification</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/detectors.md">Detectors</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/efficiency.md">Efficiency</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/library.md">Failure library</a><a href="https://github.com/NVIDIA/AutoFA/blob/main/docs/configuration.md">Configuration</a></p>
 </section>
+
+<section class="sec reveal" id="publications">
+  <h2>Blog and <span class="grad">publications</span></h2>
+  <div class="pubs">
+    <a href="https://nvidia-nemo.github.io/Applied-Research/dev-notes/posts/2026-12-17-how-the-harness-shapes-agentic-cognitive-efficiency/"><span><time datetime="2026-12-17">December 17, 2026</time>NVIDIA Applied AI Research</span><b>How the harness shapes agents’ cognitive efficiency, and what total tokens hide</b><i aria-hidden="true">↗</i></a>
+    <a href="https://huggingface.co/blog/nvidia/autofa"><span><time datetime="2026-11-30">November 30, 2026</time>Hugging Face</span><b>AutoFA: Towards Targeted AI Improvement</b><i aria-hidden="true">↗</i></a>
+  </div>
+</section>
 </main>
 
 <footer><div class="wrap">
   <p><b>Research preview.</b> Not ready for production use, and formats may change. AI findings can be wrong, so review them before acting. Selected trace content is sent to the model providers you configure.</p>
-  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a> <a href="https://huggingface.co/blog/nvidia/autofa">Launch post</a> <a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a> <a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
+  <p><a href="https://github.com/NVIDIA/AutoFA">GitHub</a> <a href="https://github.com/NVIDIA/AutoFA/issues">Issues</a> <a href="https://github.com/NVIDIA/AutoFA/releases">Releases</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/NVIDIA/AutoFA/blob/main/SECURITY.md">Security</a></p>
   <details><summary>Sources and notes</summary><ul>
     <li><b>Demo.</b> The voice and music are AI-generated. The 31-to-1 result covers four separate benchmark runs on the same 4,110 failed rollouts. In the combined run, the one-pass agent covered more failures (63% vs 53%) and the two tied on overall score. <a href="https://huggingface.co/blog/nvidia/autofa">Read the evaluation</a>. Commands are from the <a href="https://github.com/NVIDIA/AutoFA/blob/main/eval_data/README.md">full tutorial</a>.</li>
     <li><b>How it works.</b> Dots: 822 failed BabyVision rollouts, with shares under 10% read off the chart. Findings: CharXiv (21% and 11%) and DeepSWE (9 of 35). From the <a href="https://huggingface.co/blog/nvidia/autofa">launch post</a>. The classification counts come from the first example report. The other pictures are illustrations.</li>
