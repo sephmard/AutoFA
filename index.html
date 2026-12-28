@@ -105,8 +105,7 @@
 
   @media (max-width:760px){#film-play{width:56px;height:56px;margin:-28px} #film-play svg{width:28px;height:28px}}
 
-  .chs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:22px 0 26px} .chs button{font:14px var(--sans);color:var(--muted);background:none;border:1px solid transparent;border-radius:99px;padding:8px 15px;cursor:pointer} .chs button:hover{color:var(--ink)} .chs button[aria-pressed=true]{color:rgb(var(--gl));border-color:rgba(var(--gl),.5)} .chs i{width:1px;background:var(--line);margin:6px 10px}
-  #ch-name{font-size:13px;color:var(--muted);margin-left:10px} #demo .term.big pre{min-height:0}
+  .chs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:22px 0 0} .chs button{font:14px var(--sans);color:var(--muted);background:none;border:1px solid transparent;border-radius:99px;padding:8px 15px;cursor:pointer} .chs button:hover{color:var(--ink)} .chs button[aria-pressed=true]{color:rgb(var(--gl));border-color:rgba(var(--gl),.5)} .chs i{width:1px;background:var(--line);margin:6px 10px}
 
   /* drag to compare */
   #flow-discovery{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
@@ -229,8 +228,7 @@
 <section class="sec reveal" id="demo">
   <h2>From score to cause, <span class="grad">end to end</span></h2>
   <div class="bleed film"><video controls playsinline preload="none" poster="img/film-poster.jpg" width="1920" height="1080" aria-label="Narrated AutoFA demo"><source src="img/autofa-demo.mp4" type="video/mp4"><track kind="captions" src="img/autofa-demo.vtt" srclang="en" label="English"></video><button type="button" id="film-play" aria-label="Play the demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
-  <div class="chs" role="group" aria-label="Jump to a chapter"><button type="button" aria-pressed="false" data-at="0.0">Score</button><button type="button" aria-pressed="false" data-at="11.6">Traces</button><button type="button" aria-pressed="false" data-at="32.1">Root cause</button><button type="button" aria-pressed="false" data-at="58.8">Classify</button><button type="button" aria-pressed="false" data-at="75.0">Discover</button><button type="button" aria-pressed="false" data-at="98.9">Results</button><i aria-hidden="true"></i><button type="button" aria-pressed="false" data-at="111.9" data-cmd="agent">Your agent</button><button type="button" aria-pressed="false" data-at="125.1" data-cmd="cli">Command line</button><button type="button" aria-pressed="false" data-at="130.3" data-cmd="read">Report</button><button type="button" aria-pressed="false" data-at="140.5">Next checkpoint</button></div>
-  <div class="term big"><div class="bar"><i></i><i></i><i></i><span id="ch-name"></span><button type="button" id="ch-copy">Copy</button></div><pre id="ch-cmd"></pre></div>
+  <div class="chs" role="group" aria-label="Jump to a chapter"><button type="button" aria-pressed="false" data-at="0.0">Score</button><button type="button" aria-pressed="false" data-at="11.6">Traces</button><button type="button" aria-pressed="false" data-at="32.1">Root cause</button><button type="button" aria-pressed="false" data-at="58.8">Classify</button><button type="button" aria-pressed="false" data-at="75.0">Discover</button><button type="button" aria-pressed="false" data-at="98.9">Results</button><i aria-hidden="true"></i><button type="button" aria-pressed="false" data-at="111.9">Your agent</button><button type="button" aria-pressed="false" data-at="125.1">Command line</button><button type="button" aria-pressed="false" data-at="130.3">Report</button><button type="button" aria-pressed="false" data-at="140.5">Next checkpoint</button></div>
 </section>
 
 <section class="sec reveal" id="workflows"><i id="lenses"></i><i id="why"></i>
@@ -340,19 +338,13 @@
   function once(el,fn,at){var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:at||.35});o.observe(el)}
   function copy(b,t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)},function(){})}
 
-  // demo: chapters jump the video, and the terminal shows the commands for that part
+  // demo: chapters jump the video
   (function(){
-    var b=$('film-play'),v=document.querySelector('.film video'),f=v.parentNode,ch=all('.chs button'),at=-1,now='';v.controls=false;
-    var EX='eval_data/super',CMD={
-      agent:['Claude Code or Codex','Read AGENTS.md, set up AutoFA, and analyze these runs: <links or paths>.'],
-      cli:['Starts with ten failures','git clone https://github.com/NVIDIA/AutoFA.git\ncd AutoFA\nuv sync --python 3.12 --inexact\nbrew install zstd\nmkdir -p eval_data/uncompressed\nzstd -dc '+EX+'.tar.zst | tar -xf - -C eval_data/uncompressed\nexport AUTOFA_HOME="$PWD/.tmp/autofa-eval-data"\nperl -pi -e "s/per_run: 1362/per_run: 10/" '+EX+'.yaml\nuv run --no-sync autofa run --config '+EX+'.yaml --once'],
-      read:['Read the report','open eval_data/outputs/super/report.html']};
-    function cmd(k){if(!CMD[k])return;now=CMD[k][1];$('ch-name').textContent=CMD[k][0];$('ch-cmd').textContent=now}
-    function mark(i){if(i===at)return;at=i;ch.forEach(function(c,k){c.setAttribute('aria-pressed',k===i)});if(i>=0)cmd(ch[i].dataset.cmd)}
+    var b=$('film-play'),v=document.querySelector('.film video'),f=v.parentNode,ch=all('.chs button'),at=-1;v.controls=false;
+    function mark(i){if(i===at)return;at=i;ch.forEach(function(c,k){c.setAttribute('aria-pressed',k===i)})}
     ch.forEach(function(c,i){c.addEventListener('click',function(){v.currentTime=+c.dataset.at;mark(i);v.play()})});
     v.addEventListener('timeupdate',function(){if(v.seeking||!f.classList.contains('on'))return;var i=-1;ch.forEach(function(c,k){if(v.currentTime>=c.dataset.at-.1)i=k});mark(i)});
     b.addEventListener('click',function(){v.play()});v.addEventListener('play',function(){f.classList.add('on');v.controls=true});v.addEventListener('ended',function(){f.classList.remove('on');v.controls=false;v.load();mark(-1)});
-    $('ch-copy').addEventListener('click',function(){copy(this,now)});cmd('agent');
   })();
 
   // drag to compare: every dot is one failed rollout
